@@ -24,6 +24,7 @@ def execute_parse_video_data(root_dir):
                     continue
 
                 delete_all_jpg_from_path(cam_path)
+                print(f"Processing on {cam_path}")
 
                 timestamp_file = os.path.join(cam_path, "timestamps.npy")
                 if os.path.isfile(timestamp_file):
@@ -75,7 +76,6 @@ def delete_all_jpg_from_path(folder_path):
     jpg_files = [f for f in os.listdir(folder_path) if f.endswith('.jpg')]
 
     if not jpg_files:
-        print("No .jpg files found in the folder.")
         return
 
     for jpg_file in jpg_files:

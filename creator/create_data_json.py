@@ -40,7 +40,7 @@ def save_json(data, output_file):
 
 if __name__ == "__main__":
     root_directory = "E:\\Licentza\\RH20T\\UR5"  
-    output_file = "../dataset/rh20t_cleaned_data.json"
+    output_file = "dataset\\rh20t_cleaned_data.json"
     data = collect_data(root_directory)
     save_json(data, output_file)
     print(f"Data successfully saved to {output_file}")

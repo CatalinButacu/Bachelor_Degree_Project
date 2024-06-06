@@ -60,11 +60,11 @@ def main(args):
     }
 
     # task_config = ['RH20T_cfg1','RH20T_cfg2','RH20T_cfg3','RH20T_cfg4','RH20T_cfg5','RH20T_cfg6','RH20T_cfg7']
-    task_config = ['RH20T_cfg4']
+    task_config = ['RH20T_cfg3','RH20T_cfg4']
     train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
     val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
-    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=6, collate_fn=collate_fn)
-    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=6, collate_fn=collate_fn)
+    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=12, collate_fn=collate_fn)
+    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=12, collate_fn=collate_fn)
 
     if not os.path.exists(ckpt_dir):
         os.makedirs(ckpt_dir)
@@ -136,6 +136,15 @@ def train_bc(train_dataloader, val_dataloader, config):
         num_steps = len(train_dataloader)
         with tqdm(train_dataloader) as pbar:
             for data in pbar:
+                # data['input_frame_list']:                 torch.Size([24, 1, 3, 640, 360])
+                # data['input_frame_tcp_list']:             shape=(8,) x len=24
+                # data['input_frame_tcp_normalized']:       torch.Size([24, 8])
+                # data['target_frame_tcp_list']:            shape=(20, 8) x len=24
+                # data['target_frame_tcp_normalized']:      torch.Size([24, 20, 8])
+                # data['padding_mask']:                     torch.Size([24, 20])
+                # data['task_id']:                          len=24
+                # data['target_frame_ids']:                 len=24
+                # data['cam_id']:                           len=24
                 forward_dict = forward_pass(data, policy, device)
                 # backward
                 loss = forward_dict['loss']

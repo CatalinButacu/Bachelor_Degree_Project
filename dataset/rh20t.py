@@ -117,7 +117,7 @@ class RH20TDataset(Dataset):
         input_frame_list = []
         point_mask_list = []
         for input_frame_id in target_frame_ids[:self.num_input]:
-            color_path = os.path.join(self.root, task_config, task_id, cam_id, 'color', '%d.jpg'%input_frame_id)
+            color_path = os.path.join(self.root, task_config, task_id, cam_id, 'color_%d.jpg'%input_frame_id)
             color = np.array(Image.open(color_path).resize(self.image_size), dtype=np.float32) / 255.0
             # imagenet normalization
             color = (color - self.image_mean) / self.image_std
