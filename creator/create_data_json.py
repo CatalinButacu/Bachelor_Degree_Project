@@ -19,6 +19,7 @@ def collect_data(root_dir):
             if not os.path.isdir(task_path):
                 continue
 
+            print(f"Processing on {task_path}")
             data[cfg][task] = {}
             for cam in os.listdir(task_path):
                 if not cam.startswith('cam'):

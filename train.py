@@ -60,11 +60,11 @@ def main(args):
     }
 
     # task_config = ['RH20T_cfg1','RH20T_cfg2','RH20T_cfg3','RH20T_cfg4','RH20T_cfg5','RH20T_cfg6','RH20T_cfg7']
-    task_config = ['RH20T_cfg3','RH20T_cfg4']
+    task_config = ['RH20T_cfg4']
     train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
     val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
-    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=12, collate_fn=collate_fn)
-    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=12, collate_fn=collate_fn)
+    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=6, collate_fn=collate_fn)
+    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=6, collate_fn=collate_fn)
 
     if not os.path.exists(ckpt_dir):
         os.makedirs(ckpt_dir)
@@ -92,15 +92,15 @@ def train_bc(train_dataloader, val_dataloader, config):
     seed = config['seed']
     policy_config = config['policy_config']
 
-    set_seed(seed)    
+    set_seed(seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     policy = ACTPolicy(policy_config)
 
     if config['resume_ckpt'] is not None:
-        policy.load_state_dict(torch.load(config['resume_ckpt'], map_location = device))
+        policy.load_state_dict(torch.load(config['resume_ckpt'], map_location=device))
         print('Loaded checkpoint from %s' % (config['resume_ckpt']))
-    
+
     optimizer = policy.configure_optimizers()
 
     train_history = []
@@ -188,6 +188,7 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
         plt.plot(np.linspace(0, num_epochs-1, len(train_history)), train_values, label='train')
         plt.plot(np.linspace(0, num_epochs-1, len(validation_history)), val_values, label='validation')
         # plt.ylim([-0.1, 1])
+        plt.grid(True)
         plt.tight_layout()
         plt.legend()
         plt.title(key)

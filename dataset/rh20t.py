@@ -263,18 +263,3 @@ def parse_action_preds(action_preds, max_gripper_width=0.11, top_down_view=False
     action_preds = np.concatenate([trans_preds, quat_preds, gripper_width_preds], axis=-1)
 
     return action_preds
-
-def get_frame_from_video(video_path, timestamp, frame_size):
-    cap = cv2.VideoCapture(video_path)
-    fps = cap.get(cv2.CAP_PROP_FPS)
-    frame_number = int(fps * timestamp)
-    cap.set(cv2.CAP_PROP_POS_FRAMES, frame_number)
-    ret, frame = cap.read()
-    if ret:
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  # Convert BGR to RGB
-        frame = Image.fromarray(frame).resize(frame_size)
-        return np.array(frame, dtype=np.float32) / 255.0
-    else:
-        cap.release()
-        raise ValueError(f"Could not retrieve frame at {timestamp} seconds.")
-    cap.release()
