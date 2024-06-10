@@ -1,0 +1,452 @@
+{
+    "task_0001":{
+        "task_description_english": "Press the button from top to bottom"
+    },
+    "task_0002":{
+        "task_description_english": "Pull out a napkin"
+    },
+    "task_0003":{
+        "task_description_english": "Press three buttons from left to right in sequence"
+    },
+    "task_0004":{
+        "task_description_english": "Pick up the small block on the left and move it to the right"
+    },
+    "task_0005":{
+        "task_description_english": "Approach and touch the side of the small block"
+    },
+    "task_0006":{
+        "task_description_english": "Use the gripper to push the small block from left to right"
+    },
+    "task_0007":{
+        "task_description_english": "Hold a small block with the gripper and sweep it from left to right on the table"
+    },
+    "task_0008":{
+        "task_description_english": "Grab the block and place it at the designated location"
+    },
+    "task_0009":{
+        "task_description_english": "Take out one Hanoi block and throw it aside"
+    },
+    "task_0010":{
+        "task_description_english": "Place the handset of the telephone on the corresponding phone cradle"
+    },
+    "task_0011":{
+        "task_description_english": "Water the plant"
+    },
+    "task_0012":{
+        "task_description_english": "Push the soccer ball into the goal"
+    },
+    "task_0013":{
+        "task_description_english": "Place the block on the scale"
+    },
+    "task_0014":{
+        "task_description_english": "Remove the object from the scale"
+    },
+    "task_0015":{
+        "task_description_english": "Play the drum"
+    },
+    "task_0016":{
+        "task_description_english": "Hit the pool ball"
+    },
+    "task_0017":{
+        "task_description_english": "Put the pen into the pen holder"
+    },
+    "task_0018":{
+        "task_description_english": "Play Jenga"
+    },
+    "task_0019":{
+        "task_description_english": "Play the first move as black on the 3-4 point in the upper right corner of the Go board"
+    },
+    "task_0020":{
+        "task_description_english": "Turn on the desk lamp by pressing the button"
+    },
+    "task_0021":{
+        "task_description_english": "Turn off the desk lamp by pressing the button"
+    },
+    "task_0022":{
+        "task_description_english": "Wave the flag"
+    },
+    "task_0023":{
+        "task_description_english": "Turn on the power strip by pressing the button"
+    },
+    "task_0024":{
+        "task_description_english": "Turn off the power strip by pressing the button"
+    },
+    "task_0025":{
+        "task_description_english": "Unfold a piece of paper"
+    },
+    "task_0026":{
+        "task_description_english": "Use the gripper to push and close the drawer"
+    },
+    "task_0028":{
+        "task_description_english": "Grasp the handle and close the drawer"
+    },
+    "task_0029":{
+        "task_description_english": "Grasp the handle and open the drawer"
+    },
+    "task_0030":{
+        "task_description_english": "Pour out the test tube"
+    },
+    "task_0031":{
+        "task_description_english": "Cover the box"
+    },
+    "task_0032":{
+        "task_description_english": "Slide the outer casing onto the gift box"
+    },
+    "task_0033":{
+        "task_description_english": "Grasp one block to sweep the other block onto the mark"
+    },
+    "task_0034":{
+        "task_description_english": "Stack the squares into a pyramid shape"
+    },
+    "task_0035":{
+        "task_description_english": "Pick up one small block"
+    },
+    "task_0036":{
+        "task_description_english": "Shake the test tube"
+    },
+    "task_0037":{
+        "task_description_english": "Stack the blocks in a vertical line of five"
+    },
+    "task_0038":{
+        "task_description_english": "Pick up the cup"
+    },
+    "task_0039":{
+        "task_description_english": "Pour the water from one cup into another empty cup"
+    },
+    "task_0040":{
+        "task_description_english": "Stack the cups"
+    },
+    "task_0041":{
+        "task_description_english": "Clean the tabletop with a sponge"
+    },
+    "task_0042":{
+        "task_description_english": "Screw the lid onto the jar"
+    },
+    "task_0043":{
+        "task_description_english": "Unscrew the lid from the jar"
+    },
+    "task_0044":{
+        "task_description_english": "Pick up a bag of things"
+    },
+    "task_0045":{
+        "task_description_english": "Place the brush on the pen rack"
+    },
+    "task_0046":{
+        "task_description_english": "Put the cup on the cup rack"
+    },
+    "task_0047":{
+        "task_description_english": "Take the cup off the cup rack"
+    },
+    "task_0048":{
+        "task_description_english": "Rotate the steering wheel 90 degrees clockwise"
+    },
+    "task_0049":{
+        "task_description_english": "Rotate the steering wheel 90 degrees counterclockwise"
+    },
+    "task_0050":{
+        "task_description_english": "Put the dish on the dish rack"
+    },
+    "task_0051":{
+        "task_description_english": "Take the dish off the dish rack"
+    },
+    "task_0052":
+        {
+        "task_description_english": "Grab a basketball, release it and shoot it into the basket"
+    },
+    "task_0053":{
+        "task_description_english": "Use a clamp"
+    },
+    "task_0054":{
+        "task_description_english": "Grasp the moving object"
+    },
+    "task_0055":{
+        "task_description_english": "Transfer liquid using a dropper"
+    },
+    "task_0056":{
+        "task_description_english": "Receive something handed over by a human"
+    },
+    "task_0057":{
+        "task_description_english": "Press the buttons on a row of four power strips to turn them on"
+    },
+    "task_0058":{
+        "task_description_english": "Press the buttons on a row of four power strips to turn them off"
+    },
+    "task_0059":{
+        "task_description_english": "Turn the knob to increase the volume of the speaker"
+    },
+    "task_0060":{
+        "task_description_english": "Turn the knob to decrease the volume of the speaker"
+    },
+    "task_0061":{
+        "task_description_english": "Take everything out of the gift box"
+    },
+    "task_0062":{
+        "task_description_english": "Put the toilet paper on its holder"
+    },
+    "task_0063":{
+        "task_description_english": "Use a shovel to scoop up an object"
+    },
+    "task_0064":{
+        "task_description_english": "Take the roll of paper down from the shelf"
+    },
+    "task_0065":{
+        "task_description_english": "Build with small Lego blocks for the nth time with n blocks"
+    },
+    "task_0066":{
+        "task_description_english": "Build with large Megabloks for the nth time with n blocks"
+    },
+    "task_0067":{
+        "task_description_english": "Press a button from top to bottom with obstacles"
+    },
+    "task_0068":{
+        "task_description_english": "Press a button horizontally with obstacles"
+    },
+    "task_0069":{
+        "task_description_english": "Assemble one piece of a puzzle"
+    },
+    "task_0070":{
+        "task_description_english": "Open a sliding window"
+    },
+
+    "task_0071":{
+        "task_description_english": "Close a sliding window"
+    },
+    "task_0072":{
+        "task_description_english": "Drop coins into a piggy bank"
+    },
+    "task_0073":{
+        "task_description_english": "Put things in the drawer"
+    },
+    "task_0074":{
+        "task_description_english": "Press the button horizontally"
+    },
+    "task_0075":{
+        "task_description_english": "Finish setting up the starting position of a chessboard that is almost arranged"
+    },
+    "task_0076":{
+        "task_description_english": "Stack blocks (small Lego) one on top of the other every time"
+    },
+    "task_0077":{
+        "task_description_english": "Stack blocks (small Lego) randomly one at a time"
+    },
+    "task_0078":{
+        "task_description_english": "Close the microwave door"
+    },
+    "task_0079":{
+        "task_description_english": "Open the microwave door"
+    },
+    "task_0080":{
+        "task_description_english": "Flip over and spread out the paper that is laid flat on the table"
+    },
+    "task_0081":{
+        "task_description_english": "Unfold the leg of the glasses (with one hand)"
+    },
+    "task_0082":{
+        "task_description_english": "Scoop water with a large spoon from one bowl to another"
+    },
+    "task_0083":{
+        "task_description_english": "Swat with a flyswatter"
+    },
+    "task_0084":{
+        "task_description_english": "Assemble: Attach the bubble ring to the ball"
+    },
+    "task_0085":{
+        "task_description_english": "Remove the bubble ring from the assembled bubble ring and ball"
+    },
+    "task_0086":{
+        "task_description_english": "Dial a number on an old rotary phone"
+    },
+    "task_0088":{
+        "task_description_english": "Pick up and place an object with obstacles"
+    },
+    "task_0089":{
+        "task_description_english": "Push an object with obstacles"
+    },
+    "task_0090":{
+        "task_description_english": "Approach and touch an object with obstacles"
+    },
+    "task_0091":{
+        "task_description_english": "Move an object from one box to another"
+    },
+    "task_0092":{
+        "task_description_english": "Turn the hands of a clock"
+    },
+    "task_0093":{
+        "task_description_english": "Put the photo frame on the bracket"
+    },
+    "task_0094":{
+        "task_description_english": "Open a box"
+    },
+    "task_0095":{
+        "task_description_english": "Take the photo frame down from the bracket"
+    },
+    "task_0096":{
+        "task_description_english": "Take something out of a drawer"
+    },
+    "task_0100":{
+        "task_description_english": "Stir the beaker with a glass rod"
+    },
+    "task_0101":{
+        "task_description_english": "Clean the table with a cloth"
+    },
+    "task_0102":{
+        "task_description_english": "Scrub the table with a brush"
+    },
+    "task_0103":{
+        "task_description_english": "Drag the plate to the goal post after holding it down"
+    },
+    "task_0104":{
+        "task_description_english": "Drag the plate back after holding it down"
+    },
+    "task_0105":{
+        "task_description_english": "Put the object on the shelf"
+    },
+    "task_0106":{
+        "task_description_english": "Take the object down from the shelf"
+    },
+    "task_0107":{
+        "task_description_english": "Put the garbage in the trash can"
+    },
+    "task_0108":{
+        "task_description_english": "Sharpen the pencil with a pencil sharpener"
+    },
+    "task_0109":{
+        "task_description_english": "Insert the pencil into the pencil sharpener"
+    },
+    "task_0110":{
+        "task_description_english": "Take the pencil out from the pencil sharpener"
+    },
+    "task_0111":{
+        "task_description_english": "Put the object with the corresponding shape into the corresponding hole"
+    },
+    "task_0112":{
+        "task_description_english": "Plug in the charger to the socket"
+    },
+    "task_0116":{
+        "task_description_english": "Use the correction tape on paper"
+    },
+    "task_0117":{
+        "task_description_english": "Put the books onto the bookshelf"
+    },
+    "task_0118":{
+        "task_description_english": "Turn on the water tap"
+    },
+    "task_0119":{
+        "task_description_english": "Turn off the water tap"
+    },
+    "task_0120":{
+        "task_description_english": "Install the light bulb by rotating it"
+    },
+    "task_0121":{
+        "task_description_english": "Take out the light bulb by rotating it"
+    },
+    "task_0122":{
+        "task_description_english": "Put the knife on the cutting board"
+    },
+    "task_0123":{
+        "task_description_english": "Put the knife on the knife rack"
+    },
+    "task_0124":{
+        "task_description_english": "Push down the lever"
+    },
+    "task_0125":{
+        "task_description_english": "Pull up the lever"
+    },
+    "task_0126":{
+        "task_description_english": "Plug in the power cord to the socket"
+    },
+    "task_0127":{
+        "task_description_english": "Plug in the power cord of the desk lamp, turn on the socket, and light up the desk lamp"
+    },
+    "task_0128":{
+        "task_description_english": "Plug in the USB drive to the docking station"
+    },
+    "task_0129":{
+        "task_description_english": "Plug in the bulb holder with a bulb to the socket"
+    },
+    "task_0130":{
+        "task_description_english": "Plug in the bulb holder with a bulb to the socket and turn on the switch of the bulb"
+    },
+    "task_0131":{
+        "task_description_english": "Stack the blocks into a pyramid shape"
+    },
+    "task_0132":{
+        "task_description_english": "Stack the blocks into a cross shape"
+    },
+    "task_0200":{
+        "task_description_english": "Insert the tip of a large pipette into the holder for large pipette tips"
+    },
+    "task_0201":{
+        "task_description_english": "Insert the tip of a medium pipette into the holder for medium pipette tips"
+    },
+    "task_0202":{
+        "task_description_english": "Insert the tip of a small pipette into the holder for small pipette tips"
+    },
+    "task_0204":{
+        "task_description_english": "Transfer all large pipette tips from one holder to another holder for large pipette tips"
+    },
+    "task_0205":{
+        "task_description_english": "Chop the scallions"
+    },
+    "task_0206":{
+        "task_description_english": "Chop the green garlic"
+    },
+    "task_0207":{
+        "task_description_english": "Chop the chili peppers"
+    },
+    "task_0208":{
+        "task_description_english": "Slice the lotus root"
+    },
+    "task_0209":{
+        "task_description_english": "Slice the carrots"
+    },
+    "task_0210":{
+        "task_description_english": "Chop the onions"
+    },
+    "task_0211":{
+        "task_description_english": "Transfer all medium pipette tips from one rack to another holder for medium pipette tips"
+    },
+    "task_0212":{
+        "task_description_english": "Transfer all small pipette tips from one rack to another holder for small pipette tips"
+    },
+    "task_0213":{
+        "task_description_english": "Chop the orange"
+    },
+
+    "task_0214":{
+        "task_description_english": "Chop the pakchoi"
+    },
+    "task_0215":{
+        "task_description_english": "Chop the potatoes"
+    },
+    "task_0216":{
+        "task_description_english": "Chop the cucumber into shreds"
+    },
+    "task_0217":{
+        "task_description_english": "Plug in the bulb holder to the socket"
+    },
+    "task_0218":{
+        "task_description_english": "Plug in the bulb holder to the socket, install the bulb, turn on the socket to light up the bulb"
+    },
+    "task_0220":{
+        "task_description_english": "?"
+    },
+    "task_0221":{
+        "task_description_english": "?"
+    },
+    "task_0222":{
+        "task_description_english": "Cover the pot with the lid"
+    },
+    "task_0223":{
+        "task_description_english": "Take the cups off the shelf and stack them together"
+    },
+    "task_0225":{
+        "task_description_english": "Put the bowl into the microwave"
+    },
+    "task_0226":{
+        "task_description_english": "Cut the cucumber into segments"
+    },
+    "task_0329":{
+        "task_description_english": "Put the glass cup onto the shelf"
+    }
+}
