@@ -49,7 +49,7 @@ class RH20TDataset(Dataset):
         num_tasks = len(self.task_ids)
         print('#tasks:', num_tasks)
 
-        for i in tqdm(range(num_tasks), desc='loading data samples...'):
+        for i in tqdm(range(num_tasks), desc='Loading data samples...', ):
             task_id, cam_id, task_config = self.task_ids[i], self.cam_ids[i], self.task_configs[i]
             meta_path = os.path.join(self.root, task_config, task_id, 'metadata.json')
             metadata = json.load(open(meta_path))
@@ -118,10 +118,24 @@ class RH20TDataset(Dataset):
         point_mask_list = []
         for input_frame_id in target_frame_ids[:self.num_input]:
             color_path = os.path.join(self.root, task_config, task_id, cam_id, 'color_%d.jpg'%input_frame_id)
+            depth_path = os.path.join(self.root, task_config, task_id, cam_id, 'depth_%d.jpg'%input_frame_id)
             color = np.array(Image.open(color_path).resize(self.image_size), dtype=np.float32) / 255.0
+            depth = np.array(Image.open(depth_path), dtype=np.float32) / 255.0
+
+            print(depth_path)
+            print(f"color.shape={color.shape}")      
+            print(f"depth.shape={depth.shape}\n")
+
+            # assert color.shape[:1] == depth.shape
+            infra = np.array(depth[:360, :, 0], dtype=np.float32).resize(self.image_size)
+            depth = np.array(depth[360:, :, 0], dtype=np.float32).resize(self.image_size)
+
             # imagenet normalization
-            color = (color - self.image_mean) / self.image_std
-            input_frame_list.append(color)
+            color = (color - self.image_mean) / self.image_std     
+
+            image = np.concatenate((color, np.expand_dims(depth, axis=2), np.expand_dims(infra, axis=2)), axis=2)
+            print(image.shape)
+            input_frame_list.append(image)
 
         gripper_path = os.path.join(self.root, task_config, task_id, 'transformed', 'gripper.npy')
         tcp_path = os.path.join(self.root, task_config, task_id, 'transformed', 'tcp.npy')
@@ -168,8 +182,8 @@ class RH20TDataset(Dataset):
         padding_mask = padding_mask[self.num_input:]
 
         # make input
-        input_frame_list = np.stack(input_frame_list, axis=0)[:,np.newaxis] # (..., 360, 640, 3)
-        input_frame_list = np.transpose(input_frame_list, axes=[0,1,4,2,3]) # (..., 3, 360, 480)
+        input_frame_list = np.stack(input_frame_list, axis=0)[:,np.newaxis] # (..., 360, 640, 5)
+        input_frame_list = np.transpose(input_frame_list, axes=[0,1,4,2,3]) # (..., 5, 360, 480)
 
         if self.num_input == 1:
             input_frame_list = input_frame_list[0]

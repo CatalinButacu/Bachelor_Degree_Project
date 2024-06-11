@@ -1,0 +1,10 @@
+diff a/models/detr/models/detr_vae.py b/models/detr/models/detr_vae.py	(rejected hunks)
+@@ -250,7 +250,7 @@
+     )
+ 
+     n_parameters = sum(p.numel() for p in model.parameters() if p.requires_grad)
+-    print("number of parameters: %.2fM" % (n_parameters/1e6,))
++    print("number of parameters: %.3f" % (n_parameters,))
+ 
+     return model
+ 

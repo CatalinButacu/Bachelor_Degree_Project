@@ -59,8 +59,7 @@ def main(args):
         'resume_ckpt': resume_ckpt
     }
 
-    # task_config = ['RH20T_cfg1','RH20T_cfg2','RH20T_cfg3','RH20T_cfg4','RH20T_cfg5','RH20T_cfg6','RH20T_cfg7']
-    task_config = ['RH20T_cfg4']
+    task_config = ['RH20T_cfg3','RH20T_cfg4']
     train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
     val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
     train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=6, collate_fn=collate_fn)
@@ -73,7 +72,7 @@ def main(args):
     best_epoch, min_val_loss, best_state_dict = best_ckpt_info
 
     # save best checkpoint
-    ckpt_path = os.path.join(ckpt_dir, f'policy_best.ckpt')
+    ckpt_path = os.path.join(ckpt_dir, f'policy_best_adding_depth.ckpt')
     torch.save(best_state_dict, ckpt_path)
     print(f'Best ckpt, val loss {min_val_loss:.6f} @ epoch{best_epoch}')
 

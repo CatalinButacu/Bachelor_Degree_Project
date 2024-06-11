@@ -6,7 +6,7 @@ import numpy as np
 def execute_delete_empty_video_data(root_dir):
     for cfg in os.listdir(root_dir):
         cfg_path = os.path.join(root_dir, cfg)
-        if not os.path.isdir(cfg_path):   
+        if not os.path.isdir(cfg_path):
             continue
 
         keep_it = ['task_0001', 'task_0020', 'task_0021', 'task_0023', 'task_0024',     # press
