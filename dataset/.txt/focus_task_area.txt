@@ -7,7 +7,6 @@ task_0024 // "Turn off the power strip by pressing the button"
 
 
 // pick (& place)
-task_0004 // "Pick up the small block on the left and move it to the right"
 task_0035 // "Pick up one small block"
 task_0038 // "Pick up the cup"
 task_0044 // "Pick up a bag of things"
