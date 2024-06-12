@@ -231,9 +231,9 @@ def load_all_tasks(task_root, task_configs, data_dict, split='train', top_down_v
         cur_task_ids = sorted(data_dict[task_config].keys())
 
         if split == 'train':
-            cur_task_ids = [tid for tid in cur_task_ids if 'scene_0010' not in tid]
+            cur_task_ids = [tid for tid in cur_task_ids if 'scene_0005' not in tid or 'scene_0010' not in tid]
         elif split == 'val':
-            cur_task_ids = [tid for tid in cur_task_ids if 'scene_0010' in tid]
+            cur_task_ids = [tid for tid in cur_task_ids if 'scene_0005' in tid or 'scene_0010' in tid]
 
         for task_id in cur_task_ids:
             if selected_tasks is not None and task_id[:9] not in selected_tasks:
