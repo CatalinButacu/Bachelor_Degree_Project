@@ -120,21 +120,18 @@ class RH20TDataset(Dataset):
             color_path = os.path.join(self.root, task_config, task_id, cam_id, 'color_%d.jpg'%input_frame_id)
             depth_path = os.path.join(self.root, task_config, task_id, cam_id, 'depth_%d.jpg'%input_frame_id)
             color = np.array(Image.open(color_path).resize(self.image_size), dtype=np.float32) / 255.0
-            depth = np.array(Image.open(depth_path), dtype=np.float32) / 255.0
+            depth = np.array(Image.open(depth_path).resize((720,640)), dtype=np.float32) / 255.0
 
-            print(depth_path)
-            print(f"color.shape={color.shape}")      
-            print(f"depth.shape={depth.shape}\n")
-
-            # assert color.shape[:1] == depth.shape
-            infra = np.array(depth[:360, :, 0], dtype=np.float32).resize(self.image_size)
-            depth = np.array(depth[360:, :, 0], dtype=np.float32).resize(self.image_size)
+            infra = np.array(depth[:, :360, 0], dtype=np.float32)
+            depth = np.array(depth[:, 360:, 0], dtype=np.float32)
+            
+            assert color.shape[:-1] == infra.shape
+            assert color.shape[:-1] == depth.shape
 
             # imagenet normalization
             color = (color - self.image_mean) / self.image_std     
 
             image = np.concatenate((color, np.expand_dims(depth, axis=2), np.expand_dims(infra, axis=2)), axis=2)
-            print(image.shape)
             input_frame_list.append(image)
 
         gripper_path = os.path.join(self.root, task_config, task_id, 'transformed', 'gripper.npy')

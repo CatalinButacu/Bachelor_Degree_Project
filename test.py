@@ -35,6 +35,9 @@ if __name__ == '__main__':
     infra = depth[:360, :, :]
     depth = depth[360:, :, :]
 
+    assert color.shape[:1] == infra.shape[:1]
+    assert color.shape[:1] == depth.shape[:1]
+
     image = np.concatenate((color, depth, infra), axis=2)
 
     print(image.shape)
