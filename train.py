@@ -62,8 +62,8 @@ def main(args):
     task_config = ['RH20T_cfg3','RH20T_cfg4']
     train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
     val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
-    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=12, collate_fn=collate_fn)
-    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=12, collate_fn=collate_fn)
+    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=4, collate_fn=collate_fn)
+    val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=4, collate_fn=collate_fn)
 
     if not os.path.exists(ckpt_dir):
         os.makedirs(ckpt_dir)
@@ -181,7 +181,8 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
     # save training curves
     for key in train_history[0]:
         plot_path = os.path.join(ckpt_dir, f'train_val_{key}_seed_{seed}.png')
-        plt.figure()
+        plt.close('all')
+        plt.figure().set_size_inches(12, 10)
         train_values = [summary[key].item() for summary in train_history]
         val_values = [summary[key].item() for summary in validation_history]
         plt.plot(np.linspace(0, num_epochs-1, len(train_history)), train_values, label='train')
@@ -191,7 +192,7 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
         plt.tight_layout()
         plt.legend()
         plt.title(key)
-        plt.savefig(plot_path)
+        plt.savefig(plot_path, dpi=400)
     print(f'Saved plots to {ckpt_dir}')
 
 

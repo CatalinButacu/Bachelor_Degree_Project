@@ -25,6 +25,7 @@ class RH20TScene:
             folder (str): scene folder
             robot_confs (list): the list of all robot configurations to search from.
         """
+        print("RH20TScene::__init__")
         self._folder = folder
         self._confs = robot_confs
         self._is_action = False
@@ -39,6 +40,8 @@ class RH20TScene:
         '''
             Check the validity of folder, and then clear memory consumed
         '''
+        
+        print("RH20TScene::_update")
         if not os.path.exists(self._folder): raise ValueError(f"{self.folder} does not exist")
         if self._folder[-1] == '\\' or self._folder[-1] == '/': self._folder = self._folder[:-1]
         self._parent_folder = os.path.dirname(self.folder)
@@ -76,6 +79,8 @@ class RH20TScene:
         self._update_freq_dependency()
     
     def _update_freq_dependency(self):
+        
+        print("RH20TScene::_update_freq_dependency")
         self._raw_value = {
             "force_torque": None,
             "gripper_command": None,
@@ -104,6 +109,7 @@ class RH20TScene:
         }
             
     def _load_calib(self):
+        print("RH20TScene::_load_calib")
         calib_timestamp = self.metadata["calib"]
         if calib_timestamp == -1: raise NotImplementedError
         self._calib_path = os.path.join(self._parent_folder, "calib", str(calib_timestamp))
@@ -111,10 +117,15 @@ class RH20TScene:
         self._extrinsics = load_dict_npy(os.path.join(self._calib_path, "extrinsics.npy"))
         for _k in self._extrinsics: self._extrinsics[_k] = self._extrinsics[_k][0]
 
-    def _load_high_freq_data_raw(self): self._high_freq_data_raw = np.load(os.path.join(self._folder, "high_freq_data", "force_torque_tcp_joint_timestamp.npy"))
-    def _load_tactile_data(self): self._tactile_data = np.load(os.path.join(self._folder, "high_freq_data", "tactile.npy"))
+    def _load_high_freq_data_raw(self): 
+        print("RH20TScene::_load_high_freq_data_raw")
+        self._high_freq_data_raw = np.load(os.path.join(self._folder, "high_freq_data", "force_torque_tcp_joint_timestamp.npy"))
+    def _load_tactile_data(self): 
+        print("RH20TScene::_load_tactile_data")
+        self._tactile_data = np.load(os.path.join(self._folder, "high_freq_data", "tactile.npy"))
     
     def _load_raw_value(self, value_field:str):
+        print("RH20TScene::_load_raw_value")
         if self.is_high_freq and value_field in _raw_high_freq_fields:
             if value_field == "force_torque": 
                 _base_idx = 0

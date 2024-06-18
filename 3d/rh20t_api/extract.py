@@ -140,10 +140,10 @@ def convert_rh20t(root_dir, dest_dir, depth_dir = None, num_workers = 20):
 if __name__ == '__main__':
     # 1. For full version (or ignore depth_dir if no depth usage)
     convert_rh20t(
-        root_dir = "/path/to/RH20T/", 
-        dest_dir = "/path/to/destination/RH20T/", 
-        depth_dir = "/path/to/RH20T_depth/",
-        num_workers = 20
+        root_dir = "E:/Licentza/RH20T/UR5", 
+        dest_dir = "E:/Licentza/RH20T/UR5", 
+        depth_dir = "E:/Licentza/RH20T/UR5",
+        num_workers = 4
     )
     """
     # 2. For resized version.
