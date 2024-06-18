@@ -41,8 +41,8 @@ def execute_delete_empty_video_data(root_dir):
 
                         if os.path.isfile(color_video_file) and os.path.isfile(color_depth_file):
                             print(f"Processing on {cam_path}")
-                            extract_frames(color_video_file, frames_color, cam_path, True)
-                            extract_frames(color_depth_file, frames_depth, cam_path, False)
+                            extract_frames(color_video_file, frames_color, os.path.join(cam_path,"color"), True)
+                            extract_frames(color_depth_file, frames_depth, os.path.join(cam_path,"depth"), False)
 
 def extract_frames(video_file, frames, output_dir, isRgb=True):
     cap = cv2.VideoCapture(video_file)
@@ -62,7 +62,7 @@ def extract_frames(video_file, frames, output_dir, isRgb=True):
 
         if frame_idx < len(frames):
             timestamp = str(frames[frame_idx])
-            frame_filename = f"color_{timestamp}.jpg" if isRgb else f"depth_{timestamp}.jpg"
+            frame_filename = f"{timestamp}.jpg" if isRgb else f"{timestamp}.jpg"
             frame_path = os.path.join(output_dir, frame_filename)
 
             cv2.imwrite(frame_path, frame)

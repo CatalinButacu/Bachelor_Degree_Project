@@ -157,7 +157,9 @@ def get_conf_from_dir_name(scene_dir_name:str, confs:list):
     elif 'cfg_0005' in scene_dir_name: conf_num = 5
     elif 'cfg_0006' in scene_dir_name: conf_num = 6
     elif 'cfg_0007' in scene_dir_name: conf_num = 7
-    else: raise NotImplementedError
+    else: 
+        #print(f"scene_dir_name:{scene_dir_name}")        
+        raise NotImplementedError
     for _c in confs: 
         if _c.conf_num == conf_num: return _c
     return None
