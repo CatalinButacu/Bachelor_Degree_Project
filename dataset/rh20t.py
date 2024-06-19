@@ -241,7 +241,7 @@ def load_all_tasks(task_root, task_configs, data_dict, split='train', top_down_v
                 continue
             cur_cam_ids = sorted(data_dict[task_config][task_id])
             for cam_id in cur_cam_ids:
-                if top_down_view and cam_id not in TOP_DOWN_CAM_IDS[task_config]:
+                if top_down_view and cam_id not in Config.TOP_DOWN_CAM_IDS[task_config]:
                     continue
                 task_ids.append(task_id)
                 cam_ids.append(cam_id)
