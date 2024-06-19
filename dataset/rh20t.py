@@ -9,24 +9,32 @@ import torch
 import collections.abc as container_abcs
 from torch.utils.data import Dataset
 
-TO_TENSOR_KEYS = ['input_frame_list', 'input_frame_tcp_normalized', 'target_frame_tcp_normalized', 'padding_mask']
-IN_HAND_CAM_IDS = {'RH20T_cfg1': ['cam_043322070878'],
-                   'RH20T_cfg2': ['cam_104422070042'],
-                   'RH20T_cfg3': ['cam_045322071843'],
-                   'RH20T_cfg4': ['cam_045322071843'],
-                   'RH20T_cfg5': ['cam_104422070042', 'cam_135122079702'],
-                   'RH20T_cfg6': ['cam_135122070361', 'cam_135122075425'],
-                   'RH20T_cfg7': ['cam_135122070361', 'cam_135122075425']}
-TOP_DOWN_CAM_IDS = {'RH20T_cfg1': ['cam_750612070851', 'cam_039422060546', 'cam_750612070853'],
-                    'RH20T_cfg2': ['cam_f0461559', 'cam_037522062165', 'cam_104122061850'],
-                    'RH20T_cfg3': ['cam_038522062288', 'cam_104122062295'],
-                    'RH20T_cfg4': ['cam_038522062288', 'cam_104122062295'],
-                    'RH20T_cfg5': ['cam_037522062165'],
-                    'RH20T_cfg6': ['cam_104122061330'],
-                    'RH20T_cfg7': ['cam_104122061330']}
+class Config:
+    _instance = None
+    @classmethod
+    def get_instance(cls):
+        if cls._instance is None:
+            cls._instance = cls()
+        return cls._instance
+
+    TO_TENSOR_KEYS = ['input_frame_list', 'input_frame_tcp_normalized', 'target_frame_tcp_normalized', 'padding_mask']
+    IN_HAND_CAM_IDS = {'RH20T_cfg1': ['cam_043322070878'],
+                    'RH20T_cfg2': ['cam_104422070042'],
+                    'RH20T_cfg3': ['cam_045322071843'],
+                    'RH20T_cfg4': ['cam_045322071843'],
+                    'RH20T_cfg5': ['cam_104422070042', 'cam_135122079702'],
+                    'RH20T_cfg6': ['cam_135122070361', 'cam_135122075425'],
+                    'RH20T_cfg7': ['cam_135122070361', 'cam_135122075425']}
+    TOP_DOWN_CAM_IDS = {'RH20T_cfg1': ['cam_750612070851', 'cam_039422060546', 'cam_750612070853'],
+                        'RH20T_cfg2': ['cam_f0461559', 'cam_037522062165', 'cam_104122061850'],
+                        'RH20T_cfg3': ['cam_038522062288', 'cam_104122062295'],
+                        'RH20T_cfg4': ['cam_038522062288', 'cam_104122062295'],
+                        'RH20T_cfg5': ['cam_037522062165'],
+                        'RH20T_cfg6': ['cam_104122061330'],
+                        'RH20T_cfg7': ['cam_104122061330']}
 
 class RH20TDataset(Dataset):
-    def __init__(self, root, task_config_list, split='train', num_input=1, horizon=1+20, image_size=(360,640), image_mean=[0.485,0.456,0.406], image_std=[0.229,0.224,0.225], dict_path='dataset/rh20t_cleaned_data.json', frame_sample_step=1, top_down_view=False, selected_tasks=None):
+    def __init__(self, root, task_config_list, split='train', num_input=1, horizon=1+20, image_size=(360,640), image_mean=[0.485,0.456,0.406], image_std=[0.229,0.224,0.225], dict_path='dataset/rh20t_data.json', frame_sample_step=1, top_down_view=False, selected_tasks=None):
         assert split in ['train', 'val', 'all']
         self.root = root
         self.split = split
@@ -195,7 +203,7 @@ def collate_fn(batch):
     elif isinstance(batch[0], container_abcs.Mapping):
         ret_dict = {}
         for key in batch[0]:
-            if key in TO_TENSOR_KEYS:
+            if key in Config.TO_TENSOR_KEYS:
                 ret_dict[key] = collate_fn([d[key] for d in batch])
             else:
                 ret_dict[key] = [d[key] for d in batch]
