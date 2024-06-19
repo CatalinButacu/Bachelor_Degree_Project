@@ -9,6 +9,8 @@ import torch.nn.functional as F
 import torchvision
 from torch import nn
 from torchvision.models._utils import IntermediateLayerGetter
+from torchvision.models import ResNet18_Weights, ResNet34_Weights, ResNet50_Weights
+
 from typing import Dict, List
 
 from ..util.misc import NestedTensor, is_main_process
@@ -88,11 +90,21 @@ class Backbone(BackboneBase):
                  train_backbone: bool,
                  return_interm_layers: bool,
                  dilation: bool):
+        weights = None
+        if name == 'resnet18':
+            weights = ResNet18_Weights.IMAGENET1K_V1 if is_main_process() else None
+        elif name == 'resnet34':
+            weights = ResNet34_Weights.IMAGENET1K_V1 if is_main_process() else None
+        elif name == 'resnet50':
+            weights = ResNet50_Weights.IMAGENET1K_V1 if is_main_process() else None
+        # Add other resnet variants as needed
+
         backbone = getattr(torchvision.models, name)(
             replace_stride_with_dilation=[False, False, dilation],
-            pretrained=is_main_process(), norm_layer=FrozenBatchNorm2d) # pretrained # TODO do we want frozen batch_norm??
+            weights=weights, norm_layer=FrozenBatchNorm2d) # weights
         num_channels = 512 if name in ('resnet18', 'resnet34') else 2048
         super().__init__(backbone, train_backbone, num_channels, return_interm_layers)
+
 
 
 class Joiner(nn.Sequential):

@@ -4,10 +4,11 @@ import numpy as np
 
 
 def execute_delete_empty_video_data(root_dir):
-    for cfg in os.listdir(root_dir):
+    #for cfg in os.listdir(root_dir):
+        cfg = "RH20T_cfg4"
         cfg_path = os.path.join(root_dir, cfg)
         if not os.path.isdir(cfg_path):
-            continue
+            return
 
         keep_it = [ 'task_0008', 'task_0026', 'task_0035', 'task_0039', 'task_0041', 
                     'task_0044', 'task_0065', 'task_0088',  'task_0120', 'task_0122'] 
@@ -26,6 +27,7 @@ def execute_delete_empty_video_data(root_dir):
                     continue
 
                 if task[:9] not in keep_it:
+                    continue
                     print(f"Del.. {task[:9]}")
                     delete_all_jpg_from_path(cam_path)
                 else:
