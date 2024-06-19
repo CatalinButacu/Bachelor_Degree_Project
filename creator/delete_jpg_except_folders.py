@@ -9,10 +9,8 @@ def execute_delete_empty_video_data(root_dir):
         if not os.path.isdir(cfg_path):
             continue
 
-        keep_it = ['task_0001', 'task_0020', 'task_0021', 'task_0023', 'task_0024',     # press
-                   'task_0008', 'task_0035', 'task_0038', 'task_0044', 'task_0088',     # pick/place
-                   'task_0048', 'task_0049', 'task_0086', 'task_0120', 'task_0121',     # rotate
-                   'task_0012', 'task_0026', 'task_0089', 'task_0124', 'task_0125']     # push
+        keep_it = [ 'task_0008', 'task_0026', 'task_0035', 'task_0039', 'task_0041', 
+                    'task_0044', 'task_0065', 'task_0088',  'task_0120', 'task_0122'] 
 
         for task in os.listdir(cfg_path):
             task_path = os.path.join(cfg_path, task)
@@ -28,6 +26,7 @@ def execute_delete_empty_video_data(root_dir):
                     continue
 
                 if task[:9] not in keep_it:
+                    print(f"Del.. {task[:9]}")
                     delete_all_jpg_from_path(cam_path)
                 else:
                     timestamp_file = os.path.join(cam_path, "timestamps.npy")
@@ -82,7 +81,7 @@ def delete_all_jpg_from_path(folder_path):
     jpg_files = [f for f in os.listdir(folder_path) if f.endswith('.jpg')]
 
     if not jpg_files:
-        print(f"Nothing to deleting on {folder_path}")
+        #print(f"Nothing to deleting on {folder_path}")
         return
 
     for jpg_file in jpg_files:

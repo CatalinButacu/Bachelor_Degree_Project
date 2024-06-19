@@ -125,8 +125,8 @@ class RH20TDataset(Dataset):
         input_frame_list = []
         point_mask_list = []
         for input_frame_id in target_frame_ids[:self.num_input]:
-            color_path = os.path.join(self.root, task_config, task_id, cam_id, 'color_%d.jpg'%input_frame_id)
-            depth_path = os.path.join(self.root, task_config, task_id, cam_id, 'depth_%d.jpg'%input_frame_id)
+            color_path = os.path.join(self.root, task_config, task_id, cam_id, color, '%d.jpg'%input_frame_id)
+            depth_path = os.path.join(self.root, task_config, task_id, cam_id, depth, '%d.jpg'%input_frame_id)
             color = np.array(Image.open(color_path).resize(self.image_size), dtype=np.float32) / 255.0
             depth = np.array(Image.open(depth_path).resize((720,640)), dtype=np.float32) / 255.0
 
@@ -252,7 +252,7 @@ def load_all_tasks(task_root, task_configs, data_dict, split='train', top_down_v
                 continue
             cur_cam_ids = sorted(data_dict[task_config][task_id])
             for cam_id in cur_cam_ids:
-                if top_down_view and cam_id not in TOP_DOWN_CAM_IDS[task_config]:
+                if top_down_view and cam_id not in Config.TOP_DOWN_CAM_IDS[task_config]:
                     continue
                 task_ids.append(task_id)
                 cam_ids.append(cam_id)

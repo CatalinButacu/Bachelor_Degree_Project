@@ -1,15 +1,38 @@
 @echo off
 
+echo Script is strating...
+
+REM Command 0
+python train.py --task_name task_0008 --ckpt_dir logs/v1.0_rbg_only/iter0.0 --dataset_root E:\Licentza\RH20T\UR5 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
 REM Command 1
-python train.py --task_name task_0020 --ckpt_dir logs/v1.0_rbg_only/iter1.1_task_0020 --dataset_root E:\Licentza\RH20T\UR5 --batch_size 24 --seed 2001 --num_epoch 3 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+python train.py --task_name task_0026 --ckpt_dir logs/v1.0_rbg_only/iter0.1 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.0 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
 
 REM Command 2
-python train.py --task_name task_0008 --ckpt_dir logs/v1.0_rbg_only/iter1.2_task_0008 --dataset_root E:\Licentza\RH20T\UR5 --ckpt_dir logs/v1.0_rbg_only/iter1.1_task_0020 --batch_size 24 --seed 2001 --num_epoch 3 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+python train.py --task_name task_0035 --ckpt_dir logs/v1.0_rbg_only/iter0.2 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.1 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
 
 REM Command 3
-python train.py --task_name task_0048 --ckpt_dir logs/v1.0_rbg_only/iter1.3_task_0048 --dataset_root E:\Licentza\RH20T\UR5 --ckpt_dir logs/v1.0_rbg_only/iter1.2_task_0008 --batch_size 24 --seed 2001 --num_epoch 3 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+python train.py --task_name task_0039 --ckpt_dir logs/v1.0_rbg_only/iter0.3 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.2 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
 
 REM Command 4
-python train.py --task_name task_0012 --ckpt_dir logs/v1.0_rbg_only/iter1.4_task_0012 --dataset_root E:\Licentza\RH20T\UR5 --ckpt_dir logs/v1.0_rbg_only/iter1.3_task_0048 --batch_size 24 --seed 2001 --num_epoch 3 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+python train.py --task_name task_0041 --ckpt_dir logs/v1.0_rbg_only/iter0.4 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.3 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+REM Command 5
+python train.py --task_name task_0044 --ckpt_dir logs/v1.0_rbg_only/iter0.5 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.4 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+REM Command 6
+python train.py --task_name task_0065 --ckpt_dir logs/v1.0_rbg_only/iter0.6 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.5 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+REM Command 7
+python train.py --task_name task_0088 --ckpt_dir logs/v1.0_rbg_only/iter0.7 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.6 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+REM Command 8
+python train.py --task_name task_0120 --ckpt_dir logs/v1.0_rbg_only/iter0.8 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.7 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+REM Command 9
+python train.py --task_name task_0121 --ckpt_dir logs/v1.0_rbg_only/iter0.9 --dataset_root E:\Licentza\RH20T\UR5 --resume_ckpt logs/v1.0_rbg_only/iter0.8 --batch_size 24 --seed 2001 --num_epoch 1 --save_epoch 5 --lr 1e-5 --kl_weight 10 --chunk_size 20 --hidden_dim 512 --dim_feedforward 3200
+
+
+echo All commands finished!!
 
 pause
