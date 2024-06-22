@@ -170,7 +170,7 @@ class RH20TScene:
     def _load_ft_base_aligned(self): 
         self._ft_base_aligned = load_dict_npy(os.path.join(self.folder, self._used_aligned_folder, "force_torque_base.npy"))
         sort_by_timestamp(self._ft_base_aligned)
-        if self._base_aligned_timestamps is None:
+        if self._base_aligned_timestamps:
             _t_v = []
             for _k in self._ft_base_aligned: _t_v.extend([(_item["timestamp"], _k, _i) for _i, _item in enumerate(self._ft_base_aligned[_k])])
             _t_v.sort()
@@ -180,7 +180,7 @@ class RH20TScene:
     def _load_tcp_base_aligned(self): 
         self._tcp_base_aligned = load_dict_npy(os.path.join(self.folder, self._used_aligned_folder, "tcp_base.npy"))
         sort_by_timestamp(self._tcp_base_aligned)
-        if self._base_aligned_timestamps is None:
+        if self._base_aligned_timestamps:
             _t_v = []
             for _k in self._tcp_base_aligned: _t_v.extend([(_item["timestamp"], _k, _i) for _i, _item in enumerate(self._tcp_base_aligned[_k])])
             _t_v.sort()

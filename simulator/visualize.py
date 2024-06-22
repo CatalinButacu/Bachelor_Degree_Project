@@ -42,6 +42,7 @@ def get_trans_mat(start_coord:np.ndarray, end_coord:np.ndarray):
             scale:          the scale of the desired line segment/arrow
     """
     _scale:float = np.linalg.norm(end_coord - start_coord)
+    #if _scale is None: return np.zeros(4)
     [_x, _y, _z] = ((end_coord - start_coord) / _scale).tolist()
     return np.array([
             [1. / (1 + (_x / _z) * (_x / _z)),  0.,                                 _x, start_coord[0]], 
@@ -184,8 +185,8 @@ class SingleViewCameraManger:
         for k in self._extrinsics:
             if k in self._scene.in_hand_serials: continue
             cam_mesh = o3d.geometry.LineSet.create_camera_visualization(
-                view_width_px=1280, 
-                view_height_px=720, 
+                view_width_px=640,
+                view_height_px=360,
                 intrinsic=self._intrinsics[k][:3, :3], 
                 extrinsic=self._extrinsics[k], 
                 scale=0.04
@@ -416,9 +417,9 @@ def visualize(scene_path:str, pcd_folder:str, vis_cfg:dict, logger:Logger):
         traceback.print_exc()
     finally:
         keyboard_listener.terminate()
-    
-    logger.info(f"Average time: {_vis_time / _n_frames:.3f} s")
-    logger.info(f"Average FPS: {_n_frames / _vis_time:.3f}")
+    if _n_frames:
+        logger.info(f"Average time: {_vis_time / _n_frames:.3f} s")
+        logger.info(f"Average FPS: {_n_frames / _vis_time:.3f}")
 
 def pcd_preprocess(scene_path:str, pcd_folder:str, vis_cfg:dict, logger:Logger):
     robot_configs = load_conf(vis_cfg["robot_configs"])
@@ -436,8 +437,10 @@ def pcd_preprocess(scene_path:str, pcd_folder:str, vis_cfg:dict, logger:Logger):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('--scene_folder', help='Path to the data directory to visualize', type=str, required=True)
-    parser.add_argument('--cache_folder', default="", help='Path to cache the generated point cloud', type=str, required=True)
+    scene_path = "E:\\Licentza\\RH20T\\UR5\\RH20T_cfg4\\task_0008_user_0010_scene_0001_cfg_0004\\"
+    cache_path = "D:\\Facultate\\Diploma\\simulator\\cache\\"
+    parser.add_argument('--scene_folder', default=scene_path,  help='Path to the data directory to visualize', type=str, required=False)
+    parser.add_argument('--cache_folder', default=cache_path, help='Path to cache the generated point cloud', type=str, required=False)
     parser.add_argument('--preprocess', action='store_true', help='Preprocess and cache the point clouds')
     ARGS = parser.parse_args()
     if ARGS.scene_folder[-1] == "/": ARGS.scene_folder = ARGS.scene_folder[:-1]
@@ -451,7 +454,7 @@ if __name__ == "__main__":
         vis_logger.error("No configuration file `./configs/default.yaml` existing!")
         exit(1)
     
-    if ARGS.preprocess:
+    if False or ARGS.preprocess:
         pcd_preprocess(ARGS.scene_folder, ARGS.cache_folder, vis_cfg_dict, vis_logger)
     else:
         visualize(ARGS.scene_folder, ARGS.cache_folder, vis_cfg_dict, vis_logger)

@@ -5,7 +5,7 @@
 from datetime import datetime
 
 def img_name_to_timestamp(file_name:str): return int(file_name[:13])
-def timestamp_to_img_name(timestamp:int): return str(timestamp) + ".png"
+def timestamp_to_img_name(timestamp:int): return str(timestamp) + ".jpg"
 
 def npy_to_timestamp(file_name:str): return int(file_name[:13])
 def timestamp_to_npy(timestamp:int): return str(timestamp) + ".npy"

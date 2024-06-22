@@ -19,7 +19,7 @@ class PointCloud:
         filter_std_ratio:float=2.0, 
         normal_radius:float=0.01, 
         normal_num_neighbor:int=30, 
-        min_depth_m:float=0.3, 
+        min_depth_m:float=0.3,
         max_depth_m:float=0.8, 
         width:int=640, 
         height:int=360,
@@ -50,7 +50,7 @@ class PointCloud:
         merged_pcd.points = o3d.utility.Vector3dVector(merged_points)
         merged_pcd.colors = o3d.utility.Vector3dVector(merged_colors)
 
-        # merged_pcd = merged_pcd.voxel_down_sample(self.downsample_voxel_size_m)
+        merged_pcd = merged_pcd.voxel_down_sample(self.downsample_voxel_size_m)
 
         _, ind = merged_pcd.remove_statistical_outlier(nb_neighbors=self.filter_num_neighbor, 
             std_ratio=self.filter_std_ratio)
@@ -75,23 +75,30 @@ class PointCloud:
         color = cv2.cvtColor(cv2.imread(color_image_path), cv2.COLOR_BGR2RGB)
         depth = cv2.imread(depth_image_path, cv2.IMREAD_UNCHANGED).astype(np.float32)
 
+        depth_np = np.asarray(depth)
+        # print(depth_np.shape)
+        depth = depth_np[360:, :, :]
+
         # downsample image
         color = cv2.resize(color, (int(width / downsample_factor), int(height / downsample_factor))).astype(np.int8)
         depth = cv2.resize(depth, (int(width / downsample_factor), int(height / downsample_factor)))
 
-        depth /= 4000.0 if is_l515 else 1000.0  # from millimeters to meters
-        depth[depth < self.min_depth_m] = 0
-        depth[depth > self.max_depth_m] = 0
-        
+        # depth /= 4000.0 if is_l515 else 1000.0  # from millimeters to meters
+        #depth[depth < self.min_depth_m] = 0
+        #depth[depth > self.max_depth_m] = 0
+        #cv2.imshow('color', depth)
 
         rgbd_image = o3d.geometry.RGBDImage()
         rgbd_image = rgbd_image.create_from_color_and_depth(o3d.geometry.Image(color),
-            o3d.geometry.Image(depth), depth_scale=1.0, convert_rgb_to_intensity=False)
+            o3d.geometry.Image(depth), depth_scale=1.0, convert_rgb_to_intensity=True)
 
         intrinsic_o3d = o3d.camera.PinholeCameraIntrinsic()
-        intrinsic_o3d.set_intrinsics(int(width / downsample_factor), int(height / downsample_factor), 
-            0.5 * intrinsic[0, 0] / downsample_factor, 0.5 * intrinsic[1, 1] / downsample_factor, 
-            0.5 * intrinsic[0, 2] / downsample_factor, 0.5 * intrinsic[1, 2] / downsample_factor)
+        intrinsic_o3d.set_intrinsics(int(width / downsample_factor),
+                                     int(height / downsample_factor),
+                                     0.5*intrinsic[0, 0] / downsample_factor,
+                                     0.5*intrinsic[1, 1] / downsample_factor,
+                                     0.5*intrinsic[0, 2] / downsample_factor,
+                                     0.5*intrinsic[1, 2] / downsample_factor)
         pcd = o3d.geometry.PointCloud.create_from_rgbd_image(rgbd_image, intrinsic_o3d, extrinsic=extrinsic)
         return pcd
 

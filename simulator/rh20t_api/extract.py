@@ -51,7 +51,7 @@ def convert_depth(depth_file, depth_timestamps, dest_depth_dir, size = (1280, 72
             gray = np.array(gray2 * 256 + gray1).astype(np.uint16)
             if is_l515:
                 gray = gray * 4
-            cv2.imwrite(os.path.join(dest_depth_dir, '{}.png'.format(depth_timestamps[cnt])), gray)
+            cv2.imwrite(os.path.join(dest_depth_dir, '{}.jpg'.format(depth_timestamps[cnt])), gray)
             cnt += 1
         else:
             break
