@@ -294,6 +294,7 @@ def save_results(
     logger.info(f"saved screenshot in {_save_folder}")
 
 def visualize(scene_path:str, pcd_folder:str, vis_cfg:dict, logger:Logger):
+    print("visualize.py > visualize(scene_path, pcd_folder, vis_cfg, logger)")
     max_traj_size = vis_cfg['max_traj_size']
     screenshot_path = vis_cfg['screenshot_path']
     _width, _height = vis_cfg['viewport_width'], vis_cfg['viewport_height']
