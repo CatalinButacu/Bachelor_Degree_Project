@@ -10,6 +10,8 @@ from tqdm import tqdm
 from dataset.rh20t import RH20TDataset as RH20TPretrain, collate_fn
 from dataset.utils import compute_dict_mean, set_seed, detach_dict
 from models.policy import ACTPolicy
+from datetime import timedelta
+import time
 
 def main(args):
     set_seed(1)
@@ -107,6 +109,7 @@ def train_bc(train_dataloader, val_dataloader, config):
     min_val_loss = np.inf
     best_ckpt_info = None
     for epoch in range(num_epochs):
+        local_start = time.perf_counter()
         print(f'\nEpoch {epoch}')
         # validation
         with torch.inference_mode():
@@ -163,6 +166,13 @@ def train_bc(train_dataloader, val_dataloader, config):
             torch.save(policy.state_dict(), ckpt_path)
             plot_history(train_history, validation_history, epoch, ckpt_dir, seed)
 
+        local_end = time.perf_counter()
+        elapsed_time = timedelta(seconds=local_end - local_start)
+        hours, remainder = divmod(elapsed_time.seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+
+        print(f'Time spent on epoch {epoch}: {hours} hours, {minutes} minutes, and {seconds:.2f} seconds')
+
     ckpt_path = os.path.join(ckpt_dir, f'policy_last.ckpt')
     torch.save(policy.state_dict(), ckpt_path)
 
@@ -193,10 +203,13 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
         plt.legend()
         plt.title(key)
         plt.savefig(plot_path, dpi=400)
+    np.save(os.path.join(ckpt_dir, f'train_val_{seed}.npy'), train_history)
+    np.save(os.path.join(ckpt_dir, f'validation_val_{seed}.npy'), validation_history)
     print(f'Saved plots to {ckpt_dir}')
 
 
 if __name__ == '__main__':
+    start_time = time.perf_counter()
     parser = argparse.ArgumentParser()
     parser.add_argument('--ckpt_dir', action='store', type=str, help='ckpt_dir', required=True)
     parser.add_argument('--dataset_root', action='store', type=str, help='dataset_root', required=True)
@@ -215,3 +228,15 @@ if __name__ == '__main__':
     parser.add_argument('--dim_feedforward', action='store', type=int, help='dim_feedforward', required=False)
     
     main(vars(parser.parse_args()))
+
+    end_time = time.perf_counter()
+    elapsed_time = timedelta(seconds=end_time - start_time)
+
+    hours, remainder = divmod(elapsed_time.seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    print("******************************************************************************")
+    print("******************************************************************************")
+    print(f'Total time: {hours} hours, {minutes} minutes, and {seconds:.2f} seconds')
+    print("******************************************************************************")
+    print("******************************************************************************")
+    print('Done')
