@@ -126,10 +126,21 @@ class RH20TDataset(Dataset):
         point_mask_list = []
         for input_frame_id in target_frame_ids[:self.num_input]:
             color_path = os.path.join(self.root, task_config, task_id, cam_id,'color','%d.jpg'%input_frame_id)
-            color = np.array(Image.open(color_path).resize(self.image_size), dtype=np.float32) / 255.0
+            depth_path = os.path.join(self.root, task_config, task_id, cam_id,'depth','%d.jpg'%input_frame_id)
+            diff_path = os.path.join(self.root, task_config, task_id, cam_id,'diff','%d.jpg'%input_frame_id)
+
+            color = np.array(Image.open(color_path), dtype=np.float32) / 255.0
+            depth = np.array(Image.open(depth_path), dtype=np.float32) / 255.0
+            diff = np.array(Image.open(diff_path), dtype=np.float32) / 255.0
+
+            infra = np.array(depth[:360, :, 0], dtype=np.float32)
+            depth = np.array(depth[360:, :, 0], dtype=np.float32)
+            diff = np.array(diff[:, :, 0], dtype=np.float32)
+
             # imagenet normalization
             color = (color - self.image_mean) / self.image_std
-            input_frame_list.append(color)
+            image_stack = np.concatenate((color, np.expand_dims(depth, axis=2), np.expand_dims(infra, axis=2),np.expand_dims(diff, axis=2)), axis=2)
+            input_frame_list.append(image_stack)
 
         gripper_path = os.path.join(self.root, task_config, task_id, 'transformed', 'gripper.npy')
         tcp_path = os.path.join(self.root, task_config, task_id, 'transformed', 'tcp.npy')
@@ -175,9 +186,9 @@ class RH20TDataset(Dataset):
         target_frame_tcp_normalized = target_frame_tcp_normalized[self.num_input:]
         padding_mask = padding_mask[self.num_input:]
 
-        # make input
-        input_frame_list = np.stack(input_frame_list, axis=0)[:,np.newaxis] # (..., 360, 640, 3)
-        input_frame_list = np.transpose(input_frame_list, axes=[0,1,4,2,3]) # (..., 3, 360, 480)
+        # make input: RGB (3CH) + DEPTH (1CH) + IR (1CH) + DIFF (1CH)
+        input_frame_list = np.stack(input_frame_list, axis=0)[:,np.newaxis] # (..., 360, 640, 6)
+        input_frame_list = np.transpose(input_frame_list, axes=[0,1,4,2,3]) # (..., 6, 360, 480)
 
         if self.num_input == 1:
             input_frame_list = input_frame_list[0]

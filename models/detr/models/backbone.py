@@ -66,6 +66,7 @@ class BackboneBase(nn.Module):
         else:
             return_layers = {'layer4': "0"}
         self.body = IntermediateLayerGetter(backbone, return_layers=return_layers)
+        self.body.conv1 = nn.Conv2d(6, 64, kernel_size=(7,7),  stride=(2, 2), padding=(3, 3), bias=False)
         self.num_channels = num_channels
 
     def forward(self, tensor):
