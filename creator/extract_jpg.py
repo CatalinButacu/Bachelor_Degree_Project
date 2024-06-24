@@ -3,16 +3,13 @@ import cv2
 import numpy as np
 
 
-def execute_delete_empty_video_data(root_dir):
+def clean_and_extract_jpgs(root_dir):
     for cfg in os.listdir(root_dir):
         cfg_path = os.path.join(root_dir, cfg)
         if not os.path.isdir(cfg_path):   
             continue
 
-        keep_it = ['task_0001', 'task_0020', 'task_0021', 'task_0023', 'task_0024',     # press
-                   'task_0008', 'task_0035', 'task_0038', 'task_0044', 'task_0088',     # pick/place
-                   'task_0048', 'task_0049', 'task_0086', 'task_0120', 'task_0121',     # rotate
-                   'task_0012', 'task_0026', 'task_0089', 'task_0124', 'task_0125']     # push
+        keep_it = ['task_0008','task_0039','task_0065','task_0120']
 
         for task in os.listdir(cfg_path):
             task_path = os.path.join(cfg_path, task)
@@ -94,5 +91,5 @@ def delete_all_jpg_from_path(folder_path):
 
 if __name__ == "__main__":
     root_directory = "E:\\Licentza\\RH20T\\UR5"
-    execute_delete_empty_video_data(root_directory)
+    clean_and_extract_jpgs(root_directory)
     print("Data successfully processed! Check the folder!")

@@ -1,7 +1,7 @@
 import os
 
 
-def execute_delete_empty_video_data(root_dir):
+def delete_incomplete_data(root_dir):
     for cfg in os.listdir(root_dir):
         cfg_path = os.path.join(root_dir, cfg)
         if not os.path.isdir(cfg_path):
@@ -40,5 +40,5 @@ def execute_delete_empty_video_data(root_dir):
 
 if __name__ == "__main__":
     root_directory = "E:\\Licentza\\RH20T\\UR5"
-    execute_delete_empty_video_data(root_directory)
+    delete_incomplete_data(root_directory)
     print("Data successfully processed! Check the folder!")
