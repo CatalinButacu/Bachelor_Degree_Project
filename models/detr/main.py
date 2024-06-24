@@ -46,15 +46,15 @@ def get_args_parser():
     parser.add_argument('--pre_norm', action='store_true')
 
     # * Segmentation
-    parser.add_argument('--masks', action='store_true',
-                        help="Train segmentation head if the flag is provided")
+    parser.add_argument('--masks', action='store_true',  help="Train segmentation head if the flag is provided")
 
+    isDebugging = False # True
     # repeat args in train just to avoid error. Will not be used
     parser.add_argument('--ckpt_dir', action='store', type=str, help='ckpt_dir', required=False)
-    parser.add_argument('--task_name', action='store', type=str, help='task_name', required=True)
-    parser.add_argument('--dataset_root', action='store', type=str, help='dataset_root', required=True)
-    parser.add_argument('--seed', action='store', type=int, help='seed', required=True)
-    parser.add_argument('--num_epochs', action='store', type=int, help='num_epochs', required=False)
+    parser.add_argument('--task_name', action='store', type=str, help='task_name', required=isDebugging)
+    parser.add_argument('--dataset_root', action='store', type=str, help='dataset_root', required=isDebugging)
+    parser.add_argument('--seed', action='store', type=int, help='seed', required=isDebugging)
+    parser.add_argument('--num_epochs', action='store', type=int, help='num_epochs', required=isDebugging)
     parser.add_argument('--save_epoch', action='store', type=int, help='save frequency (epoch)', default=10, required=False)
     parser.add_argument('--kl_weight', action='store', type=int, help='KL Weight', required=False)
     parser.add_argument('--chunk_size', action='store', type=int, help='chunk_size', required=False)

@@ -62,8 +62,8 @@ def main(args):
     }
 
     task_config = ['RH20T_cfg3','RH20T_cfg4']
-    train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
-    val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=True, selected_tasks=[task_name])
+    train_dataset = RH20TPretrain(dataset_root, task_config, 'train', num_input=1, horizon=1+chunk_size, top_down_view=False, selected_tasks=[task_name])
+    val_dataset = RH20TPretrain(dataset_root, task_config, 'val', num_input=1, horizon=1+chunk_size, top_down_view=False, selected_tasks=[task_name])
     train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=4, collate_fn=collate_fn)
     val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=4, collate_fn=collate_fn)
 
@@ -210,22 +210,37 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
 
 if __name__ == '__main__':
     start_time = time.perf_counter()
+    isDebug = False
+    ckpt_dir = r"logs\test_only"
+    dataset_root = r"E:\Licentza\RH20T\UR5"
+    task_name = "task_0065"
+    batch_size = 24
+    seed = 2001
+    num_epoch = 6
+    save_epoch = 5
+    lr = 1e-5
+
     parser = argparse.ArgumentParser()
-    parser.add_argument('--ckpt_dir', action='store', type=str, help='ckpt_dir', required=True)
-    parser.add_argument('--dataset_root', action='store', type=str, help='dataset_root', required=True)
-    parser.add_argument('--task_name', action='store', type=str, help='task_name', required=True)
-    parser.add_argument('--batch_size', action='store', type=int, help='batch_size', required=True)
-    parser.add_argument('--seed', action='store', type=int, help='seed', required=True)
-    parser.add_argument('--num_epochs', action='store', type=int, help='num_epochs', required=True)
-    parser.add_argument('--save_epoch', action='store', type=int, help='save frequency (epoch)', default=10, required=False)
-    parser.add_argument('--lr', action='store', type=float, help='lr', required=True)
+    parser.add_argument('--ckpt_dir', action='store', type=str, help='ckpt_dir', default=ckpt_dir, required=isDebug)
+    parser.add_argument('--dataset_root', action='store', type=str, help='dataset_root', default=dataset_root, required=isDebug)
+    parser.add_argument('--task_name', action='store', type=str, help='task_name', default=task_name,required=isDebug)
+    parser.add_argument('--batch_size', action='store', type=int, help='batch_size', default=batch_size,required=isDebug)
+    parser.add_argument('--seed', action='store', type=int, help='seed', default=seed,required=isDebug)
+    parser.add_argument('--num_epochs', action='store', type=int, help='num_epochs', default=num_epoch,required=isDebug)
+    parser.add_argument('--save_epoch', action='store', type=int, help='save frequency (epoch)', default=save_epoch, required=False)
+    parser.add_argument('--lr', action='store', type=float, help='lr', default=lr, required=isDebug)
     parser.add_argument('--resume_ckpt', action='store', type=str, help='checkpoint to resume training', default=None, required=False)
 
     # for ACT
-    parser.add_argument('--kl_weight', action='store', type=int, help='KL Weight', required=False)
-    parser.add_argument('--chunk_size', action='store', type=int, help='chunk_size', required=False)
-    parser.add_argument('--hidden_dim', action='store', type=int, help='hidden_dim', required=False)
-    parser.add_argument('--dim_feedforward', action='store', type=int, help='dim_feedforward', required=False)
+    kl_weight = 10
+    chunk_size = 20
+    hidden_dim = 512
+    dim_feedforward = 3200
+
+    parser.add_argument('--kl_weight', action='store', type=int, help='KL Weight', default=kl_weight, required=False)
+    parser.add_argument('--chunk_size', action='store', type=int, help='chunk_size', default=chunk_size , required=False)
+    parser.add_argument('--hidden_dim', action='store', type=int, help='hidden_dim', default=hidden_dim ,required=False)
+    parser.add_argument('--dim_feedforward', action='store', type=int, help='dim_feedforward',default=dim_feedforward , required=False)
     
     main(vars(parser.parse_args()))
 
@@ -236,7 +251,6 @@ if __name__ == '__main__':
     minutes, seconds = divmod(remainder, 60)
     print("******************************************************************************")
     print("******************************************************************************")
-    print(f'Total time: {hours} hours, {minutes} minutes, and {seconds:.2f} seconds')
+    print(f'Total time: {hours}h {minutes}m {seconds}s')
     print("******************************************************************************")
     print("******************************************************************************")
-    print('Done')
