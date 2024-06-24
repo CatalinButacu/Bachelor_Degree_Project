@@ -1,8 +1,8 @@
-torch==2.2.0
-torchvision==0.17.0
-matplotlib
-tqdm
-einops
+torch~=2.3.1+cu118
+torchvision~=0.18.1+cu118
+matplotlib~=3.7.5
+tqdm~=4.66.2
+einops~=0.8.0
 
 # nvidia toolkot
 nvidia-cuda-runtime-cu11
@@ -11,3 +11,17 @@ nvidia-cuda-nvcc-cu11
 nvidia-cuda-nvrtc-cu11
 nvidia-cublas-cu11
 nvidia-cudnn-cu11
+packaging~=23.1
+pandas~=2.0.3
+numpy~=1.24.4
+seaborn~=0.13.2
+setuptools~=70.0.0
+opencv-python~=4.9.0.80
+torchviz~=0.0.2
+pillow~=10.2.0
+kinpy~=0.2.2
+open3d~=0.17.0
+pynput~=1.7.7
+transforms3d~=0.4.1
+PyYAML~=6.0.1
+librosa~=0.10.2.post1

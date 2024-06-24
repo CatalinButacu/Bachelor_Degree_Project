@@ -33,6 +33,35 @@ class Config:
                         'RH20T_cfg6': ['cam_104122061330'],
                         'RH20T_cfg7': ['cam_104122061330']}
 
+class RH20TDataPrefetcher:
+    def __init__(self, loader, device):
+        self.loader = iter(loader)
+        self.device = device
+        self.stream = torch.cuda.Stream()
+        self.preload()
+
+    def preload(self):
+        try:
+            self.next_batch = next(self.loader)
+        except StopIteration:
+            self.next_batch = None
+            return
+        with torch.cuda.stream(self.stream):
+            self.next_batch = {k: v.to(self.device, non_blocking=True)
+                               if isinstance(v, torch.Tensor) else v
+                               for k, v in self.next_batch.items()}
+
+    def next(self):
+        torch.cuda.current_stream().wait_stream(self.stream)
+        batch = self.next_batch
+        self.preload()
+        return batch
+
+    def __len__(self):
+        return len(self.loader)
+
+
+
 class RH20TDataset(Dataset):
     def __init__(self, root, task_config_list, split='train', num_input=1, horizon=1+20, image_size=(360,640), image_mean=[0.485,0.456,0.406], image_std=[0.229,0.224,0.225], dict_path='dataset/rh20t_data.json', frame_sample_step=1, top_down_view=False, selected_tasks=None):
         assert split in ['train', 'val', 'all']

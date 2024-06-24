@@ -1,5 +1,9 @@
 import os
 import torch
+import wandb
+from torch.cuda.amp import autocast, GradScaler
+from torch.profiler import profile, record_function, ProfilerActivity
+
 from torch.utils.data import DataLoader
 import numpy as np
 import argparse
@@ -7,7 +11,7 @@ import matplotlib.pyplot as plt
 from copy import deepcopy
 from tqdm import tqdm
 
-from dataset.rh20t import RH20TDataset as RH20TPretrain, collate_fn
+from dataset.rh20t import RH20TDataset as RH20TPretrain, collate_fn, RH20TDataPrefetcher
 from dataset.utils import compute_dict_mean, set_seed, detach_dict
 from models.policy import ACTPolicy
 from datetime import timedelta
@@ -70,13 +74,22 @@ def main(args):
     if not os.path.exists(ckpt_dir):
         os.makedirs(ckpt_dir)
 
-    best_ckpt_info = train_bc(train_dataloader, val_dataloader, config)
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+    train_prefetcher = RH20TDataPrefetcher(train_dataloader, device)
+    val_prefetcher = RH20TDataPrefetcher(val_dataloader, device)
+
+    best_ckpt_info = train_bc(train_prefetcher, val_prefetcher, config)
     best_epoch, min_val_loss, best_state_dict = best_ckpt_info
 
+    sample_batch = next(iter(val_dataloader))
+    visualize_activations(best_ckpt_info, sample_batch)
+
     # save best checkpoint
-    ckpt_path = os.path.join(ckpt_dir, f'policy_best_adding_depth.ckpt')
+    ckpt_path = os.path.join(ckpt_dir, f'policy_best.ckpt')
     torch.save(best_state_dict, ckpt_path)
     print(f'Best ckpt, val loss {min_val_loss:.6f} @ epoch{best_epoch}')
+
 
 def forward_pass(data, policy, device):
     image_data = data['input_frame_list']
@@ -87,7 +100,10 @@ def forward_pass(data, policy, device):
     return policy(qpos_data, image_data, action_data, is_pad)
 
 
-def train_bc(train_dataloader, val_dataloader, config):
+def train_bc(train_datafetch, val_datafetch, config):
+    wandb.init(project="diploma-2024", config=config)
+    scaler = GradScaler(enabled=config.get('use_mixed_precision', False))
+
     num_epochs = config['num_epochs']
     ckpt_dir = config['ckpt_dir']
     seed = config['seed']
@@ -96,96 +112,124 @@ def train_bc(train_dataloader, val_dataloader, config):
     set_seed(seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-    policy = ACTPolicy(policy_config)
+    policy = ACTPolicy(policy_config).to(device)
 
     if config['resume_ckpt'] is not None:
         policy.load_state_dict(torch.load(config['resume_ckpt'], map_location=device))
         print('Loaded checkpoint from %s' % (config['resume_ckpt']))
 
     optimizer = policy.configure_optimizers()
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=5)
 
     train_history = []
     validation_history = []
     min_val_loss = np.inf
     best_ckpt_info = None
+
     for epoch in range(num_epochs):
         local_start = time.perf_counter()
         print(f'\nEpoch {epoch}')
-        # validation
-        with torch.inference_mode():
-            policy.eval()
-            epoch_dicts = []
-            with tqdm(val_dataloader) as pbar:
-                for data in pbar:
-                    forward_dict = forward_pass(data, policy, device)
-                    epoch_dicts.append(forward_dict)
-            epoch_summary = compute_dict_mean(epoch_dicts)
-            validation_history.append(epoch_summary)
 
-            epoch_val_loss = epoch_summary['loss']
-            if epoch_val_loss < min_val_loss:
-                min_val_loss = epoch_val_loss
-                best_ckpt_info = (epoch, min_val_loss, deepcopy(policy.state_dict()))
-        print(f'Val loss:   {epoch_val_loss:.5f}')
-        summary_string = ''
-        for k, v in epoch_summary.items():
-            summary_string += f'{k}: {v.item():.3f} '
-        print(summary_string)
+        # Validation
+        val_loss = validate(policy, val_datafetch.loader, device)
+        validation_history.append(val_loss)
+        print(f'Val loss:   {val_loss:.5f}')
 
-        # training
-        policy.train()
-        optimizer.zero_grad()
-        num_steps = len(train_dataloader)
-        with tqdm(train_dataloader) as pbar:
-            for data in pbar:
-                # data['input_frame_list']:                 torch.Size([24, 1, 3, 640, 360])
-                # data['input_frame_tcp_list']:             shape=(8,) x len=24
-                # data['input_frame_tcp_normalized']:       torch.Size([24, 8])
-                # data['target_frame_tcp_list']:            shape=(20, 8) x len=24
-                # data['target_frame_tcp_normalized']:      torch.Size([24, 20, 8])
-                # data['padding_mask']:                     torch.Size([24, 20])
-                # data['task_id']:                          len=24
-                # data['target_frame_ids']:                 len=24
-                # data['cam_id']:                           len=24
-                forward_dict = forward_pass(data, policy, device)
-                # backward
-                loss = forward_dict['loss']
-                loss.backward()
-                optimizer.step()
-                optimizer.zero_grad()
-                train_history.append(detach_dict(forward_dict))
-        epoch_summary = compute_dict_mean(train_history[num_steps*epoch:num_steps*(epoch+1)])
-        epoch_train_loss = epoch_summary['loss']
-        print(f'Train loss: {epoch_train_loss:.5f}')
-        summary_string = ''
-        for k, v in epoch_summary.items():
-            summary_string += f'{k}: {v.item():.3f} '
-        print(summary_string)
+        if val_loss < min_val_loss:
+            min_val_loss = val_loss
+            best_ckpt_info = (epoch, min_val_loss, deepcopy(policy.state_dict()))
+
+        # Training
+        train_loss = train_epoch(policy, train_datafetch.loader, optimizer, scaler, device, config)
+        train_history.append(train_loss)
+        print(f'Train loss: {train_loss:.5f}')
+
+        # Learning rate scheduling
+        scheduler.step(val_loss)
+
+        # Checkpointing
         if epoch % config["save_epoch"] == 0:
-            ckpt_path = os.path.join(ckpt_dir, f'policy_epoch_{epoch}_seed_{seed}.ckpt')
-            torch.save(policy.state_dict(), ckpt_path)
+            save_checkpoint(policy, epoch, seed, ckpt_dir)
             plot_history(train_history, validation_history, epoch, ckpt_dir, seed)
 
+        # Logging
+        wandb.log({
+            "epoch": epoch,
+            "train_loss": train_loss,
+            "val_loss": val_loss,
+            "learning_rate": optimizer.param_groups[0]['lr']
+        })
+
         local_end = time.perf_counter()
-        elapsed_time = timedelta(seconds=local_end - local_start)
-        hours, remainder = divmod(elapsed_time.seconds, 3600)
-        minutes, seconds = divmod(remainder, 60)
+        print_epoch_time(local_start, local_end, epoch)
 
-        print(f'Time spent on epoch {epoch}: {hours} hours, {minutes} minutes, and {seconds:.2f} seconds')
+    # Save final model
+    save_checkpoint(policy, 'last', seed, ckpt_dir)
 
-    ckpt_path = os.path.join(ckpt_dir, f'policy_last.ckpt')
-    torch.save(policy.state_dict(), ckpt_path)
-
+    # Save best model
     best_epoch, min_val_loss, best_state_dict = best_ckpt_info
-    ckpt_path = os.path.join(ckpt_dir, f'policy_epoch_{best_epoch}_seed_{seed}.ckpt')
-    torch.save(best_state_dict, ckpt_path)
+    save_checkpoint(policy, f'best_epoch_{best_epoch}', seed, ckpt_dir, state_dict=best_state_dict)
     print(f'Training finished:\nSeed {seed}, val loss {min_val_loss:.6f} at epoch {best_epoch}')
 
-    # save training curves
+    # Save training curves
     plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed)
 
     return best_ckpt_info
 
+
+def train_epoch(policy, dataloader, optimizer, scaler, device, config):
+    policy.train()
+    epoch_loss = 0
+    num_steps = len(dataloader)
+
+    with tqdm(dataloader, desc="Training") as pbar:
+        for data in pbar:
+            data = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in data.items()}
+
+            with autocast(enabled=config.get('use_mixed_precision', False)):
+                forward_dict = forward_pass(data, policy, device)
+                loss = forward_dict['loss']
+
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad()
+
+            epoch_loss += loss.item()
+            pbar.set_postfix({"loss": loss.item()})
+
+    return epoch_loss / num_steps
+
+
+def validate(policy, dataloader, device):
+    policy.eval()
+    total_loss = 0
+    num_batches = len(dataloader)
+
+    with torch.no_grad():
+        with tqdm(dataloader, desc="Validating") as pbar:
+            for data in pbar:
+                data = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in data.items()}
+                forward_dict = forward_pass(data, policy, device)
+                loss = forward_dict['loss']
+                total_loss += loss.item()
+                pbar.set_postfix({"loss": loss.item()})
+
+    return total_loss / num_batches
+
+
+def save_checkpoint(policy, epoch, seed, ckpt_dir, state_dict=None):
+    if state_dict is None:
+        state_dict = policy.state_dict()
+    ckpt_path = os.path.join(ckpt_dir, f'policy_epoch_{epoch}_seed_{seed}.ckpt')
+    torch.save(state_dict, ckpt_path)
+
+
+def print_epoch_time(start, end, epoch):
+    elapsed_time = timedelta(seconds=end - start)
+    hours, remainder = divmod(elapsed_time.seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    print(f'Time spent on epoch {epoch}: {hours} hours, {minutes} minutes, and {seconds:.2f} seconds')
 
 def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
     # save training curves
@@ -207,6 +251,30 @@ def plot_history(train_history, validation_history, num_epochs, ckpt_dir, seed):
     np.save(os.path.join(ckpt_dir, f'validation_val_{seed}.npy'), validation_history)
     print(f'Saved plots to {ckpt_dir}')
 
+def visualize_activations(policy, input_data):
+    activations = {}
+
+    def hook_fn(module, input, output):
+        activations[module] = output.detach()
+
+    hooks = []
+    for name, module in policy.named_modules():
+        hooks.append(module.register_forward_hook(hook_fn))
+
+    _ = policy(input_data)
+
+    for hook in hooks:
+        hook.remove()
+
+    for name, activation in activations.items():
+        plt.figure(figsize=(10, 5))
+        plt.imshow(activation[0].sum(dim=0).cpu().numpy())
+        plt.title(f"Activation: {name}")
+        plt.colorbar()
+        plt.save_fig(f"./activations/{name}.png")
+        plt.close()
+
+    wandb.log({"activations": [wandb.Image(f"./activations/{name}.png") for name in activations.keys()]})
 
 if __name__ == '__main__':
     start_time = time.perf_counter()
