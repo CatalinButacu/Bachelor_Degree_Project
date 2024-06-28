@@ -10,6 +10,8 @@ from tqdm import tqdm
 from dataset.rh20t import RH20TDataset as RH20TPretrain, collate_fn
 from dataset.utils import compute_dict_mean, set_seed, detach_dict
 from models.policy import ACTPolicy
+import wandb
+wandb.require('core')
 
 def main(args):
     set_seed(1)
@@ -87,6 +89,7 @@ def forward_pass(data, policy, device):
 
 
 def train_bc(train_dataloader, val_dataloader, config):
+    wandb.init(project="diploma-2024", config=config)
     num_epochs = config['num_epochs']
     ckpt_dir = config['ckpt_dir']
     seed = config['seed']
@@ -143,6 +146,7 @@ def train_bc(train_dataloader, val_dataloader, config):
                 optimizer.step()
                 optimizer.zero_grad()
                 train_history.append(detach_dict(forward_dict))
+                wandb.log({**forward_dict})
         epoch_summary = compute_dict_mean(train_history[num_steps*epoch:num_steps*(epoch+1)])
         epoch_train_loss = epoch_summary['loss']
         print(f'Train loss: {epoch_train_loss:.5f}')
@@ -154,6 +158,15 @@ def train_bc(train_dataloader, val_dataloader, config):
             ckpt_path = os.path.join(ckpt_dir, f'policy_epoch_{epoch}_seed_{seed}.ckpt')
             torch.save(policy.state_dict(), ckpt_path)
             plot_history(train_history, validation_history, epoch, ckpt_dir, seed)
+
+        # Logging
+        wandb.log({
+            "epoch": epoch,
+            "train_loss": train_history,
+            "val_loss": validation_history,
+            "learning_rate": optimizer.param_groups[0]['lr'],
+            **epoch_summary
+        })
 
     ckpt_path = os.path.join(ckpt_dir, f'policy_last.ckpt')
     torch.save(policy.state_dict(), ckpt_path)
