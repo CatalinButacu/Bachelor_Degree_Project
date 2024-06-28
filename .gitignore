@@ -17,3 +17,5 @@
 *.idea/
 rh20t_cleaned_data.json
 rh20t_data.json
+**/wandb/**
+creator/pics/**

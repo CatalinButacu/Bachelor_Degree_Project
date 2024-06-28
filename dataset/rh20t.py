@@ -63,7 +63,7 @@ class RH20TDataPrefetcher:
 
 
 class RH20TDataset(Dataset):
-    def __init__(self, root, task_config_list, split='train', num_input=1, horizon=1+20, image_size=(360,640), image_mean=[0.485,0.456,0.406], image_std=[0.229,0.224,0.225], dict_path='dataset/rh20t_data.json', frame_sample_step=1, top_down_view=False, selected_tasks=None):
+    def __init__(self, root, task_config_list, split='train', num_input=1, horizon=1+20, image_size=(360,640), image_mean=[0.402,0.385,0.354], image_std=[0.264,0.253,0.272], dict_path='dataset/rh20t_data.json', frame_sample_step=1, top_down_view=False, selected_tasks=None):
         assert split in ['train', 'val', 'all']
         self.root = root
         self.split = split
@@ -135,39 +135,48 @@ class RH20TDataset(Dataset):
     def _normalize_tcp(self, tcp_list):
         ''' tcp_list: [T, 8]'''
         if self.top_down_view:
-            trans_min, trans_max = np.array([-0.35, -0.35, 0]), np.array([0.35, 0.35, 0.7])
+            trans_min,trans_max = np.array([-0.35,-0.35,0]),np.array([0.35,0.35,0.7])
         else:
-            trans_min, trans_max = np.array([-0.64, -0.64, 0]), np.array([0.64, 0.64, 1.28])
+            trans_min,trans_max = np.array([-0.64,-0.64,0]),np.array([0.64,0.64,1.28])
+            
         max_gripper_width = 0.11 # meter
+        # Normalize translational components (x, y, z)
         tcp_list[:,:3] = (tcp_list[:,:3] - trans_min) / (trans_max - trans_min) * 2 - 1
+        # Normalize gripper width 
         tcp_list[:,7] = tcp_list[:,7] / max_gripper_width * 2 - 1
+        
         return tcp_list
 
     def __getitem__(self, index):
+        # establish data ids based on file timestamp manager
         task_id = self.input_task_ids[index]
         target_frame_ids = self.target_frame_ids[index]
         padding_mask = self.padding_mask_list[index]
         cam_id = self.input_cam_ids[index]
         task_config = self.input_task_configs[index]
 
-        # load input rgbs
+        # load input frame/images
         input_frame_list = []
-        point_mask_list = []
         for input_frame_id in target_frame_ids[:self.num_input]:
+            # read all image data from storage
             color_path = os.path.join(self.root, task_config, task_id, cam_id,'color','%d.jpg'%input_frame_id)
             depth_path = os.path.join(self.root, task_config, task_id, cam_id,'depth','%d.jpg'%input_frame_id)
             diff_path = os.path.join(self.root, task_config, task_id, cam_id,'diff','%d.jpg'%input_frame_id)
 
+            # image normalization, bring all data between 0 and 1
             color = np.array(Image.open(color_path), dtype=np.float32) / 255.0
             depth = np.array(Image.open(depth_path), dtype=np.float32) / 255.0
             diff = np.array(Image.open(diff_path), dtype=np.float32) / 255.0
 
+            # extract only one channel of usefull information
             infra = np.array(depth[:360, :, 0], dtype=np.float32)
             depth = np.array(depth[360:, :, 0], dtype=np.float32)
             diff = np.array(diff[:, :, 0], dtype=np.float32)
 
-            # imagenet normalization
+            # adjust each pixel value based on the dataset's mean and standard deviation
             color = (color - self.image_mean) / self.image_std
+
+            # stacking all images for a smoother delivery
             image_stack = np.concatenate((color, np.expand_dims(depth, axis=2), np.expand_dims(infra, axis=2),np.expand_dims(diff, axis=2)), axis=2)
             input_frame_list.append(image_stack)
 

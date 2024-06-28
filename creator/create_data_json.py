@@ -10,8 +10,13 @@ def collect_data(root_dir):
         if not os.path.isdir(cfg_path):
             continue
 
+        target_tasks = ['task_0008', 'task_0039', 'task_0065', 'task_0120']
+
         data[cfg] = {}
         for task in os.listdir(cfg_path):
+            if task[:9] not in target_tasks:
+                continue
+
             if task.endswith("human"):
                 continue
 
@@ -21,6 +26,22 @@ def collect_data(root_dir):
 
             print(f"Processing on {task_path}")
             data[cfg][task] = {}
+
+            # Load robot commands
+            robot_command_file = os.path.join(task_path, "robot_command", "tcpcommand_timestamp.npy")
+            if os.path.isfile(robot_command_file):
+                robot_commands = np.load(robot_command_file)
+            else:
+                print(f"Warning: No robot command file found for {task_path}")
+                continue
+
+            # Filter out duplicate commands
+            unique_commands = []
+            for cmd in robot_commands:
+                if not unique_commands or not np.array_equal(cmd[:7], unique_commands[-1][:7]):
+                    unique_commands.append(cmd)
+            unique_command_timestamps = [cmd[7] for cmd in unique_commands]
+
             for cam in os.listdir(task_path):
                 if not cam.startswith('cam'):
                     continue
@@ -32,15 +53,20 @@ def collect_data(root_dir):
                 timestamp_file = os.path.join(cam_path, "timestamps.npy")
                 if os.path.isfile(timestamp_file):
                     timestamps = np.load(timestamp_file, allow_pickle=True)
-                    data[cfg][task][cam] = timestamps.tolist()["color"]  # Convert ndarray to list
+                    color_timestamps = timestamps.tolist()["color"]
+                    filtered_timestamps = [ts for ts in color_timestamps if ts in unique_command_timestamps]
+                    data[cfg][task][cam] = filtered_timestamps
+
     return data
+
 
 def save_json(data, output_file):
     with open(output_file, 'w') as f:
         json.dump(data, f, indent=4)
 
+
 if __name__ == "__main__":
-    root_directory = "E:\\Licentza\\RH20T\\UR5"  
+    root_directory = "E:\\Licentza\\RH20T\\UR5"
     output_file = "dataset\\rh20t_cleaned_data.json"
     data = collect_data(root_directory)
     save_json(data, output_file)
