@@ -13,15 +13,18 @@ python train.py --task_name task_0008 ^
     --dataset_root E:\Licentza\RH20T\UR5 ^
     --batch_size 24 ^
     --seed 2001 ^
-    --num_epoch 10 ^
+    --num_epoch 5 ^
     --save_epoch 1 ^
     --lr 1e-5 ^
-    --resume_ckpt logs\v4.0_all_combined\policy_best.ckpt ^
     --kl_weight 10 ^
     --chunk_size 20 ^
     --hidden_dim 512 ^
     --dim_feedforward 3200
+    --pos_emb_method fourier
 echo 1st task has finished with succes
+
+pause
+EXIT /B 0
 
 REM Command 1 - Pour the water from one cup into another empty cup
 echo 2nd task has started...

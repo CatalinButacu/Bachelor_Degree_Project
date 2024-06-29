@@ -215,13 +215,15 @@ def build_encoder(args):
     d_model = args.hidden_dim # 256
     dropout = args.dropout # 0.1
     nhead = args.nheads # 8
-    dim_feedforward = args.dim_feedforward # 2048
+    dim_feedforward = args.dim_feedforward # 3200
     num_encoder_layers = args.enc_layers # 4
     normalize_before = args.pre_norm # False
     activation = "relu"
+    attention_type = args.attention_type
 
     encoder_layer = TransformerEncoderLayer(d_model, nhead, dim_feedforward,
-                                            dropout, activation, normalize_before)
+                                            dropout, activation, normalize_before,
+                                            attention_type=attention_type)
     encoder_norm = nn.LayerNorm(d_model) if normalize_before else None
     encoder = TransformerEncoder(encoder_layer, num_encoder_layers, encoder_norm)
 

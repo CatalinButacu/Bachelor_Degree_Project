@@ -1,4 +1,6 @@
 import os
+import traceback
+
 import torch
 import torch.nn as nn
 from torch.cuda.amp import autocast, GradScaler
@@ -33,6 +35,11 @@ def main(args):
     save_epoch = args['save_epoch']
     resume_ckpt = args['resume_ckpt']
 
+    pos_emb_method = args['pos_emb_method']
+    max_position_embeddings = args['max_position_embeddings']
+    fourier_scale = args['fourier_scale']
+
+
     # get task parameters
     camera_names = ['top']
     state_dim = 8
@@ -42,6 +49,7 @@ def main(args):
     enc_layers = 4
     dec_layers = 7
     nheads = 8
+    # configuratia de constructie a modelului
     policy_config = {'lr': args['lr'],
                      'num_queries': chunk_size,
                      'kl_weight': args['kl_weight'],
@@ -53,9 +61,14 @@ def main(args):
                      'dec_layers': dec_layers,
                      'nheads': nheads,
                      'camera_names': camera_names,
-                     'state_dim': state_dim
+                     'state_dim': state_dim,
+                     'position_embedding': pos_emb_method,   # ('sine', 'learned', 'fourier', 'rotary')
+                     'attention_type': 'multihead' if pos_emb_method != 'rotary' else 'rotary',
+                     'max_position_embeddings': max_position_embeddings,  # RotaryPositionEmbedding
+                     'fourier_scale': fourier_scale   # FourierFeaturePositionEncoding
                      }
 
+    # configuratia setului de antrenare
     config = {
         'num_epochs': num_epochs,
         'ckpt_dir': ckpt_dir,
@@ -101,14 +114,14 @@ def main(args):
     train_dataloader = DataLoader(dataset=train_dataset, 
                                 batch_size=batch_size, 
                                 shuffle=True, 
-                                num_workers=4, 
+                                num_workers=0,
                                 collate_fn=collate_fn)
     
     # Create validation dataloader
     val_dataloader = DataLoader(dataset=val_dataset, 
                                 batch_size=batch_size, 
                                 shuffle=False, 
-                                num_workers=4, 
+                                num_workers=0,
                                 collate_fn=collate_fn)
 
     if not os.path.exists(ckpt_dir):
@@ -143,6 +156,7 @@ def forward_pass(data, policy, device):
 
 
 def train_bc(train_datafetch, val_datafetch, config):
+    global epoch_train_loss, epoch_summary
     wandb.init(project="diploma-2024", config=config)
     scaler = GradScaler(enabled=config.get('use_mixed_precision', True))
 
@@ -173,12 +187,12 @@ def train_bc(train_datafetch, val_datafetch, config):
         print(f'\nEpoch {epoch}')
 
         # Training
-        train_loss, train_metrics = train_epoch(policy, train_datafetch.loader, optimizer, scaler, device, config)
+        train_loss, train_metrics = train_epoch(policy, train_datafetch, optimizer, scaler, device, config)
         train_history.append(train_loss)
         print(f'Train loss: {train_loss:.5f}')
 
         # Validation
-        val_loss, val_metrics = validate(policy, val_datafetch.loader, device)
+        val_loss, val_metrics = validate(policy, val_datafetch, device)
         validation_history.append(val_loss)
         print(f'Val loss: {val_loss:.5f}')
 
@@ -255,6 +269,11 @@ def train_transfer_learning(train_datafetch, val_datafetch, config, pretrained_m
         local_start = time.perf_counter()
         print(f'\nEpoch {epoch}')
 
+        # Antrenare
+        train_loss = train_epoch(policy, train_datafetch.loader, optimizer, scaler, device, config)
+        train_history.append(train_loss)
+        print(f'Train loss: {train_loss:.5f}')
+
         # Validare
         val_loss = validate(policy, val_datafetch.loader, device)
         validation_history.append(val_loss)
@@ -263,11 +282,6 @@ def train_transfer_learning(train_datafetch, val_datafetch, config, pretrained_m
         if val_loss < min_val_loss:
             min_val_loss = val_loss
             best_ckpt_info = (epoch, min_val_loss, deepcopy(policy.state_dict()))
-
-        # Antrenare
-        train_loss = train_epoch(policy, train_datafetch.loader, optimizer, scaler, device, config)
-        train_history.append(train_loss)
-        print(f'Train loss: {train_loss:.5f}')
 
         # Actualizare rată de învățare
         scheduler.step(val_loss)
@@ -302,32 +316,80 @@ def train_transfer_learning(train_datafetch, val_datafetch, config, pretrained_m
     return best_ckpt_info
 
 
-def train_epoch(policy, dataloader, optimizer, scaler, device, config):
+def train_epoch(policy, datafetch, optimizer, scaler, device, config):
     policy.train()
     epoch_loss = 0
-    num_steps = len(dataloader)
+    num_steps = len(datafetch)
     all_metrics = {}
 
-    with tqdm(dataloader, desc="Training") as pbar:
-        for data in pbar:
-            data = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in data.items()}
+    pbar = tqdm(total=num_steps, desc="Training")
+    batch = datafetch.next()
 
-            # with autocast(enabled=config.get('use_mixed_precision', False)):
-            forward_dict = policy(data['input_frame_tcp_normalized'], data['input_frame_list'], data['target_frame_tcp_normalized'], data['padding_mask'])
+    while batch is not None:
+        # Forward pass
+        with torch.cuda.amp.autocast(enabled=config.get('use_mixed_precision', False)):
+            forward_dict = policy(batch['input_frame_tcp_normalized'],
+                                  batch['input_frame_list'],
+                                  batch['target_frame_tcp_normalized'],
+                                  batch['padding_mask'])
             loss = forward_dict['loss']
             kl = forward_dict['kl']
             l1 = forward_dict['l1']
-            # print("Forward Dict:", forward_dict)
 
-            scaler.scale(loss).backward()
-            scaler.step(optimizer)
-            scaler.update()
-            optimizer.zero_grad()
-            # print("Loss:", loss.item())
+        # Backward pass
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad()
 
-            epoch_loss += loss.item()
+        # Logging
+        epoch_loss += loss.item()
+        pbar.set_postfix({"loss": loss.item()})
+        wandb.log({"train_iteration_loss": loss.item(), "MAE_loss": l1.item(), "KL_loss": kl.item()})
+
+        # Accumulate all metrics
+        for key, value in forward_dict.items():
+            if key not in all_metrics:
+                all_metrics[key] = []
+            all_metrics[key].append(value.item() if isinstance(value, torch.Tensor) else value)
+
+        pbar.update(1)
+        batch = datafetch.next()
+
+    pbar.close()
+
+    # Calculate average for all metrics
+    avg_metrics = {f"train_{key}": np.mean(values) for key, values in all_metrics.items()}
+
+    return epoch_loss / num_steps, avg_metrics
+
+
+def validate(policy, datafetch, device):
+    policy.eval()
+    total_loss = 0
+    num_batches = len(datafetch)
+    all_metrics = {}
+
+    pbar = tqdm(total=num_batches, desc="Validating")
+    batch = datafetch.next()
+
+    with torch.inference_mode():
+        while batch is not None:
+            # Forward pass
+            forward_dict = policy(batch['input_frame_tcp_normalized'],
+                                  batch['input_frame_list'],
+                                  batch['target_frame_tcp_normalized'],
+                                  batch['padding_mask'])
+
+            # Generate actions
+            actions = policy(batch['input_frame_tcp_normalized'],
+                             batch['input_frame_list'])
+
+            loss = forward_dict['loss']
+            total_loss += loss.item()
+
             pbar.set_postfix({"loss": loss.item()})
-            wandb.log({"train_iteration_loss": loss.item(), "MAE_loss" : l1.item(), "KL_loss" : kl.item()})
+            wandb.log({"val_iteration_loss": loss.item(), "val_actions": actions})
 
             # Accumulate all metrics
             for key, value in forward_dict.items():
@@ -335,33 +397,10 @@ def train_epoch(policy, dataloader, optimizer, scaler, device, config):
                     all_metrics[key] = []
                 all_metrics[key].append(value.item() if isinstance(value, torch.Tensor) else value)
 
-    # Calculate average for all metrics
-    avg_metrics = {f"train_{key}": np.mean(values) for key, values in all_metrics.items()}
+            pbar.update(1)
+            batch = datafetch.next()
 
-    return epoch_loss / num_steps, avg_metrics
-
-def validate(policy, dataloader, device):
-    policy.eval()
-    total_loss = 0
-    num_batches = len(dataloader)
-    all_metrics = {}
-
-    with torch.inference_mode():
-        with tqdm(dataloader, desc="Validating") as pbar:
-            for data in pbar:
-                data = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in data.items()}
-                forward_dict = policy(data['input_frame_tcp_normalized'], data['input_frame_list'], data['target_frame_tcp_normalized'], data['padding_mask'])
-                actions = policy(data['input_frame_tcp_normalized'], data['input_frame_list'])
-                loss = forward_dict['loss']
-                total_loss += loss.item()
-                pbar.set_postfix({"loss": loss.item()})
-                wandb.log({"val_iteration_loss": loss.item(), "val_actions":actions})
-
-                # Accumulate all metrics
-                for key, value in forward_dict.items():
-                    if key not in all_metrics:
-                        all_metrics[key] = []
-                    all_metrics[key].append(value.item() if isinstance(value, torch.Tensor) else value)
+    pbar.close()
 
     # Calculate average for all metrics
     avg_metrics = {f"val_{key}": np.mean(values) for key, values in all_metrics.items()}
@@ -468,7 +507,7 @@ if __name__ == '__main__':
     isDebug = False
     ckpt_dir = r"logs\test_only"
     dataset_root = r"E:\Licentza\RH20T\UR5"
-    task_name = "task_0039"
+    task_name = "task_0008"
     batch_size = 24
     seed = 2001
     num_epoch = 6
@@ -502,6 +541,14 @@ if __name__ == '__main__':
     parser.add_argument('--hidden_dim', action='store', type=int, help='hidden_dim', default=hidden_dim, required=False)
     parser.add_argument('--dim_feedforward', action='store', type=int, help='dim_feedforward', default=dim_feedforward,
                         required=False)
+
+    pos_emb_method = 'fourier'
+    max_pos_emb = 2048  # RotaryPositionEmbedding
+    fourier_scale = 10  # FourierFeaturePositionEncoding
+
+    parser.add_argument('--pos_emb_method', action='store', type=str, help='KL Weight', default=pos_emb_method, required=False)
+    parser.add_argument('--max_position_embeddings', action='store', type=int, help='chunk_size', default=max_pos_emb, required=False)
+    parser.add_argument('--fourier_scale', action='store', type=int, help='hidden_dim', default=fourier_scale, required=False)
 
     main(vars(parser.parse_args()))
 

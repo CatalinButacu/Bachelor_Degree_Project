@@ -14,6 +14,19 @@ from typing import Dict, List
 from ..util.misc import NestedTensor, is_main_process
 
 from .position_encoding import build_position_encoding
+from torchvision.models import ResNet18_Weights, ResNet34_Weights, ResNet50_Weights, ResNet101_Weights
+
+def get_weights(name):
+    if name == 'resnet18':
+        return ResNet18_Weights.IMAGENET1K_V1
+    elif name == 'resnet34':
+        return ResNet34_Weights.IMAGENET1K_V1
+    elif name == 'resnet50':
+        return ResNet50_Weights.IMAGENET1K_V1
+    elif name == 'resnet101':
+        return ResNet101_Weights.IMAGENET1K_V1
+    else:
+        return None
 
 class FrozenBatchNorm2d(torch.nn.Module):
     """
@@ -89,7 +102,8 @@ class Backbone(BackboneBase):
                  dilation: bool):
         backbone = getattr(torchvision.models, name)(
             replace_stride_with_dilation=[False, False, dilation],
-            weights='IMAGENET1K_V1' if is_main_process() else None, norm_layer=FrozenBatchNorm2d)
+            weights=get_weights(name) if is_main_process() else None,
+            norm_layer=FrozenBatchNorm2d)
         num_channels = 512 if name in ('resnet18', 'resnet34') else 2048
         super().__init__(backbone, train_backbone, num_channels, return_interm_layers)
 

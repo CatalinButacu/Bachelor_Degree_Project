@@ -23,7 +23,7 @@ def get_args_parser():
                         help="Name of the convolutional backbone to use")
     parser.add_argument('--dilation', action='store_true',
                         help="If true, we replace stride with dilation in the last convolutional block (DC5)")
-    parser.add_argument('--position_embedding', default='sine', type=str, choices=('sine', 'learned'),
+    parser.add_argument('--position_embedding', default='sine', type=str, choices=('sine', 'learned', 'fourier', 'rotary'),
                         help="Type of positional embedding to use on top of the image features")
     parser.add_argument('--camera_names', default=[], type=list, # will be overridden
                         help="A list of camera names")
@@ -61,6 +61,10 @@ def get_args_parser():
     parser.add_argument('--temporal_agg', action='store_true', required=False)
     parser.add_argument('--control_freq', action='store', type=float, help='control frequency', required=False)
     parser.add_argument('--resume_ckpt', action='store', type=str, help='checkpoint to resume training', default=None, required=False)
+
+    parser.add_argument('--max_position_embeddings', default=2048, type=int) # RotaryPositionEmbedding
+    parser.add_argument('--fourier_scale', default=10, type=float) # FourierFeaturePositionEncoding
+    parser.add_argument('--attention_type', type=str, default='multihead', choices=['multihead', 'rotary'])
 
     return parser
 

@@ -1,7 +1,8 @@
 import torch.nn as nn
 from torch.nn import functional as F
 import torchvision.transforms as transforms
-
+import matplotlib.pyplot as plt
+import numpy as np
 from .detr.main import build_ACT_model_and_optimizer, build_CNNMLP_model_and_optimizer
 
 
@@ -19,8 +20,24 @@ class ACTPolicy(nn.Module):
         if actions is not None: # training time
             actions = actions[:, :self.model.num_queries]
             is_pad = is_pad[:, :self.model.num_queries]
+
+            # test-zone
+            displayInput = True
+            if displayInput:
+                channels = image[0, 0, :, :, :].cpu().detach()
+                channels_np = channels.numpy()
+                fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+                ax1.imshow(channels_np[:3].transpose(1, 2, 0))
+                ax1.set_title("Channels 0-2")
+                ax2.imshow(channels_np[3:].transpose(1, 2, 0))
+                ax2.set_title("Channels 3-5")
+                plt.tight_layout()
+                plt.show()
             
             a_hat, is_pad_hat, (mu, logvar) = self.model(qpos, image, env_state, actions, is_pad)
+
+
+
             total_kld, dim_wise_kld, mean_kld = kl_divergence(mu, logvar)
             loss_dict = dict()
             all_l1 = F.l1_loss(actions, a_hat, reduction='none')  # Mean Absolute Error (MAE)
